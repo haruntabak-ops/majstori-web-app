@@ -3,6 +3,7 @@ require_once __DIR__ . '/BaseService.php';
 require_once __DIR__ . '/../dao/KorisnikDao.php';
 require_once __DIR__ . '/../dao/MajstorDao.php';
 require_once __DIR__ . '/../../utils/Roles.php';
+require_once __DIR__ . '/../../utils/Logger.php';
 
 /**
  * Servis za korisničke račune i provjeru lozinki.
@@ -177,7 +178,10 @@ class KorisnikService extends BaseService
             'lozinka_hash' => password_hash($korisnik['lozinka'], PASSWORD_BCRYPT)
         ]);
         // Korisniku vraćamo podatke bez hash vrijednosti.
-        return $this->get_by_id($novi['id']);
+        $racun = $this->get_by_id($novi['id']);
+        // Registraciju kod nas obavlja administrator kroz POST /admin/korisnici.
+        Logger::info("REGISTER user={$racun['id']} role={$racun['uloga']}");
+        return $racun;
     }
 
     /**

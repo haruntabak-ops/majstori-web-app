@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/KorisnikService.php';
 require_once __DIR__ . '/../../config/config.php';
+require_once __DIR__ . '/../../utils/Logger.php';
 
 use Firebase\JWT\JWT;
 
@@ -34,9 +35,18 @@ class AuthService
         Validator::required($data, ['email', 'lozinka']);
 
         // Koristimo već implementiranu provjeru lozinke iz M3; ne ponavljamo DAO upit niti password_verify().
-        $korisnik = $this->korisnik_service->provjeri_prijavu($data['email'], $data['lozinka']);
+        try {
+            $korisnik = $this->korisnik_service->provjeri_prijavu($data['email'], $data['lozinka']);
+        } catch (UnauthorizedException $e) {
+            // Ne zapisujemo email, lozinku ni druge podatke neuspješne prijave.
+            Logger::error('LOGIN FAILED');
+            throw $e;
+        }
 
-        return ['user' => $korisnik, 'token' => $this->create_token($korisnik)];
+        // Uspješna prijava se bilježi tek nakon izdavanja tokena.
+        $token = $this->create_token($korisnik);
+        Logger::info("LOGIN user={$korisnik['id']} role={$korisnik['uloga']}");
+        return ['user' => $korisnik, 'token' => $token];
     }
 
     /**

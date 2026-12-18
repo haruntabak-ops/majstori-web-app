@@ -29,6 +29,8 @@ require_once __DIR__ . '/rest/services/AuthService.php';
 /* ---------- Učitavanje middlewarea ---------- */
 require_once __DIR__ . '/middleware/AuthMiddleware.php';
 require_once __DIR__ . '/middleware/RoleMiddleware.php';
+require_once __DIR__ . '/middleware/RequestLogMiddleware.php';
+require_once __DIR__ . '/middleware/ErrorMiddleware.php';
 require_once __DIR__ . '/utils/Roles.php';
 
 /* ---------- Registracija servisa u FlightPHP ---------- */
@@ -43,36 +45,21 @@ Flight::register('statistika_service', 'StatistikaService');
 Flight::register('nominatim_service', 'NominatimService');
 Flight::register('auth_service', 'AuthService');
 
+/* ---------- Globalni middleware ---------- */
+// Logiranje svakog REST zahtjeva: status, vrijeme izvršavanja i identitet korisnika.
+$request_logger = new RequestLogMiddleware();
+Flight::before('start', function () use ($request_logger) {
+    $request_logger->before();
+});
+
 /* ---------- Centralna obrada grešaka ---------- */
 // Servisne HttpException greške čuvaju svoj status (400, 404, 409, 503...).
 // Ostale greške se prijavljuju serveru, ali se detalji ne šalju korisniku.
-Flight::map('error', function (Throwable $e) {
-    if ($e instanceof HttpException) {
-        $status = $e->get_status();
-        $poruka = $e->getMessage();
-    } else {
-        $status = 500;
-        $poruka = 'Došlo je do greške na serveru. Pokušajte ponovo kasnije.';
-        error_log($e);
-    }
-
-    Flight::response()
-        ->clearBody()
-        ->status($status)
-        ->header('Content-Type', 'application/json')
-        ->write(json_encode(['error' => $poruka]))
-        ->send();
-});
+$error_handler = new ErrorMiddleware();
+Flight::map('error', [$error_handler, 'handle']);
 
 // Za URL za koji ne postoji definisana FlightPHP ruta.
-Flight::map('notFound', function () {
-    Flight::response()
-        ->clearBody()
-        ->status(404)
-        ->header('Content-Type', 'application/json')
-        ->write(json_encode(['error' => 'Tražena API ruta ne postoji.']))
-        ->send();
-});
+Flight::map('notFound', [$error_handler, 'not_found']);
 
 /* ---------- Početna probna ruta ---------- */
 Flight::route('GET /', function () {

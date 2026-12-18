@@ -5,8 +5,8 @@
  * GET /majstori s filterima definisan je posebno u PretragaRoutes.php, jer vraća listu i broj rezultata pretrage.
  * MajstorService vodi računa o vlasniku korisničkog profila, ispravnosti grada i direktno izabranim majstorlucima (P003–P005).
  *
- * Rute /admin/... u M3 još NISU zaštićene: JWT i autorizaciju dodajemo u M4.
- * Rute /moj-profil i /moji-majstorluci čekaju M4, kada identitet uzimamo iz JWT-a, a ne iz proizvoljnog ID-a klijenta.
+ * Rute /admin/... u M4 štitimo JWT autentikacijom i provjerom uloge admin.
+ * Rute /moj-profil i /moji-majstorluci u M4 koriste identitet iz JWT-a, a ne proizvoljni ID klijenta.
  * Swagger opisi: backend/public/v1/docs/paths/MajstorPaths.php.
  */
 
@@ -25,7 +25,7 @@ Flight::route('GET /majstori/@id:[0-9]+', function ($id) {
  */
 Flight::route('GET /admin/majstori', function () {
     Flight::json(Flight::majstor_service()->get_all());
-});
+})->addMiddleware([new AuthMiddleware(), new RoleMiddleware([Roles::ADMIN])]);
 
 /**
  * POST /admin/majstori – kreira profil za postojećeg korisnika uloge majstor.
@@ -35,7 +35,7 @@ Flight::route('GET /admin/majstori', function () {
 Flight::route('POST /admin/majstori', function () {
     $data = Flight::request()->data->getData();
     Flight::json(Flight::majstor_service()->add($data), 201);
-});
+})->addMiddleware([new AuthMiddleware(), new RoleMiddleware([Roles::ADMIN])]);
 
 /**
  * PUT /admin/majstori/{id} – mijenja postojeći profil, ali ne mijenja vlasnika korisničkog računa.
@@ -45,7 +45,7 @@ Flight::route('POST /admin/majstori', function () {
 Flight::route('PUT /admin/majstori/@id:[0-9]+', function ($id) {
     $data = Flight::request()->data->getData();
     Flight::json(Flight::majstor_service()->update($data, $id));
-});
+})->addMiddleware([new AuthMiddleware(), new RoleMiddleware([Roles::ADMIN])]);
 
 /**
  * DELETE /admin/majstori/{id} – briše profil majstora, ali ne i njegov korisnički račun.
@@ -55,4 +55,27 @@ Flight::route('PUT /admin/majstori/@id:[0-9]+', function ($id) {
 Flight::route('DELETE /admin/majstori/@id:[0-9]+', function ($id) {
     Flight::majstor_service()->delete($id);
     Flight::json(['message' => 'Profil majstora je obrisan.']);
-});
+})->addMiddleware([new AuthMiddleware(), new RoleMiddleware([Roles::ADMIN])]);
+
+/**
+ * GET /moj-profil – dohvat profila prijavljenog majstora (M4).
+ * Ulaz: JWT token; ID korisnika se čita iz provjerenog tokena.
+ * Izlaz: vlastiti profil s majstorlucima (200); 404 ako profil još nije kreiran.
+ */
+Flight::route('GET /moj-profil', function () {
+    $user = Flight::get('user');
+    $korisnik_id = $user['id'];
+    Flight::json(Flight::majstor_service()->get_by_korisnik_id($korisnik_id));
+})->addMiddleware([new AuthMiddleware(), new RoleMiddleware([Roles::MAJSTOR])]);
+
+/**
+ * PUT /moj-profil – sprema vlastiti profil prijavljenog majstora (P003, P005).
+ * Ulaz: JWT token i JSON s podacima profila; korisnik_id određuje backend.
+ * Izlaz: sačuvani profil (200), bilo da je kreiran prvi put ili ažuriran; neispravni podaci daju 400.
+ */
+Flight::route('PUT /moj-profil', function () {
+    $user = Flight::get('user');
+    $korisnik_id = $user['id'];
+    $data = Flight::request()->data->getData();
+    Flight::json(Flight::majstor_service()->sacuvaj_moj_profil($korisnik_id, $data));
+})->addMiddleware([new AuthMiddleware(), new RoleMiddleware([Roles::MAJSTOR])]);

@@ -49,14 +49,25 @@ class MajstorPaths
 
     #[OA\Get(
         path: '/admin/majstori',
+        security: [['bearerAuth' => []]],
         tags: ['majstori'],
         summary: 'Dohvat svih profila majstora',
         description: "**Svrha:** Dohvata listu svih profila majstora za administrativni pregled.\n\n" .
             "**Podaci:** Za svaki profil uključeni su ID profila, korisnik_id, grad_id, ime, prezime, " .
             "telefon, opis, naziv grada i e-mail. Ova ruta ne proširuje svaki profil listom direktnih " .
             "majstorluka.\n\n" .
-            "**Rezultat:** HTTP 200 i niz profila. Prijava i uloge na /admin rutama još nisu uvedene u M3.",
+            "**Rezultat:** HTTP 200 i niz profila. Ruta zahtijeva ispravan JWT i ulogu admin.",
         responses: [
+            new OA\Response(
+                response: 401,
+                description: 'Nedostajući, neispravan ili istekao JWT token',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Potreban je administratorski pristup',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
             new OA\Response(
                 response: 200,
                 description: 'Niz rezultata',
@@ -68,6 +79,7 @@ class MajstorPaths
 
     #[OA\Post(
         path: '/admin/majstori',
+        security: [['bearerAuth' => []]],
         tags: ['majstori'],
         summary: 'Kreiranje profila majstora',
         description: "**Svrha:** Kreira profil majstora za već postojeći korisnički račun.\n\n" .
@@ -85,6 +97,16 @@ class MajstorPaths
         ),
         responses: [
             new OA\Response(
+                response: 401,
+                description: 'Nedostajući, neispravan ili istekao JWT token',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Potreban je administratorski pristup',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
                 response: 201,
                 description: 'Kreirani zapis',
                 content: new OA\JsonContent(ref: '#/components/schemas/MajstorProfil')
@@ -100,6 +122,7 @@ class MajstorPaths
 
     #[OA\Put(
         path: '/admin/majstori/{id}',
+        security: [['bearerAuth' => []]],
         tags: ['majstori'],
         summary: 'Izmjena profila majstora',
         description: "**Svrha:** Mijenja postojeći profil majstora.\n\n" .
@@ -126,6 +149,16 @@ class MajstorPaths
         ),
         responses: [
             new OA\Response(
+                response: 401,
+                description: 'Nedostajući, neispravan ili istekao JWT token',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Potreban je administratorski pristup',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
                 response: 200,
                 description: 'Odgovor',
                 content: new OA\JsonContent(ref: '#/components/schemas/MajstorProfil')
@@ -146,6 +179,7 @@ class MajstorPaths
 
     #[OA\Delete(
         path: '/admin/majstori/{id}',
+        security: [['bearerAuth' => []]],
         tags: ['majstori'],
         summary: 'Brisanje profila majstora',
         description: "**Svrha:** Briše postojeći profil majstora.\n\n" .
@@ -167,6 +201,16 @@ class MajstorPaths
         ],
         responses: [
             new OA\Response(
+                response: 401,
+                description: 'Nedostajući, neispravan ili istekao JWT token',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Potreban je administratorski pristup',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
                 response: 200,
                 description: 'Poruka o uspjehu',
                 content: new OA\JsonContent(ref: '#/components/schemas/Message')
@@ -179,5 +223,47 @@ class MajstorPaths
         ]
     )]
     public function deleteMajstorById() {}
+
+    #[OA\Get(
+        path: '/moj-profil',
+        tags: ['majstori'],
+        summary: 'Dohvat vlastitog profila majstora',
+        description: 'Potreban je JWT korisnika uloge majstor. ID korisnika se uzima iz tokena. Ako profil još nije kreiran, vraća se 404.',
+        security: [['bearerAuth' => []]],
+        responses: [
+            new OA\Response(response: 200, description: 'Vlastiti profil',
+                content: new OA\JsonContent(ref: '#/components/schemas/MajstorProfil')),
+            new OA\Response(response: 401, description: 'Nedostajući, neispravan ili istekao JWT token',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Potreban je pristup majstora',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 404, description: 'Korisnik još nema profil majstora',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error'))
+        ]
+    )]
+    public function getMojProfil() {}
+
+    #[OA\Put(
+        path: '/moj-profil',
+        tags: ['majstori'],
+        summary: 'Spremanje vlastitog profila majstora',
+        description: 'Potreban je JWT korisnika uloge majstor. Za prvi profil pošaljite grad_id, ime, prezime, telefon i opis; kasnije je moguće poslati samo izmijenjena polja. Vlasnik se određuje iz JWT-a.',
+        security: [['bearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(ref: '#/components/schemas/MajstorUpdateInput')
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Kreirani ili ažurirani vlastiti profil',
+                content: new OA\JsonContent(ref: '#/components/schemas/MajstorProfil')),
+            new OA\Response(response: 400, description: 'Neispravni podaci',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 401, description: 'Nedostajući, neispravan ili istekao JWT token',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Potreban je pristup majstora',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error'))
+        ]
+    )]
+    public function putMojProfil() {}
 
 }

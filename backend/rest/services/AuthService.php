@@ -49,6 +49,30 @@ class AuthService
     }
 
     /**
+     * Promjena vlastite lozinke prijavljenog korisnika (P006).
+     * Provjerava unos i potvrdu nove lozinke, a postojeći KorisnikService
+     * provjerava staru lozinku, validira novu i sprema njen bcrypt hash.
+     */
+    public function promijeni_lozinku($korisnik_id, $data)
+    {
+        if (!is_string($data['stara_lozinka'] ?? null) ||
+            !is_string($data['nova_lozinka'] ?? null) ||
+            !is_string($data['potvrda_lozinke'] ?? null)) {
+            throw new ValidationException('Potrebne su stara, nova i potvrda nove lozinke.');
+        }
+
+        Validator::required($data, ['stara_lozinka', 'nova_lozinka', 'potvrda_lozinke']);
+
+        if ($data['nova_lozinka'] !== $data['potvrda_lozinke']) {
+            throw new ValidationException('Nova lozinka i potvrda se ne podudaraju.');
+        }
+
+        return $this->korisnik_service->promijeni_lozinku(
+            $korisnik_id, $data['stara_lozinka'], $data['nova_lozinka']
+        );
+    }
+
+    /**
      * Kreira JWT (header.payload.signature), potpisan algoritmom HS256.
      * Payload nije šifrovan, zato u njega ne stavljamo lozinku niti hash.
      * iat je vrijeme izdavanja, a exp vrijeme isteka tokena (Unix timestamp).

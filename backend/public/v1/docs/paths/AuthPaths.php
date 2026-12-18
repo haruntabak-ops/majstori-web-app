@@ -48,4 +48,35 @@ class AuthPaths
         ]
     )]
     public function getAuthMe() {}
+
+    #[OA\Put(
+        path: '/promjena-lozinke',
+        tags: ['autentikacija'],
+        summary: 'Promjena vlastite lozinke',
+        description: 'Potreban je ispravan JWT. ID računa se određuje iz tokena; provjeravaju se stara lozinka, nova lozinka i njena potvrda.',
+        security: [['bearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['stara_lozinka', 'nova_lozinka', 'potvrda_lozinke'],
+                properties: [
+                    new OA\Property(property: 'stara_lozinka', type: 'string', format: 'password'),
+                    new OA\Property(property: 'nova_lozinka', type: 'string', format: 'password'),
+                    new OA\Property(property: 'potvrda_lozinke', type: 'string', format: 'password')
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Korisnički račun bez hasha',
+                content: new OA\JsonContent(ref: '#/components/schemas/Korisnik')),
+            new OA\Response(response: 400, description: 'Neispravni podaci ili lozinka',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 401, description: 'Nedostajući, neispravan ili istekao JWT token',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 404, description: 'Korisnik nije pronađen',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error'))
+        ]
+    )]
+    public function putPromjenaLozinke() {}
+
 }

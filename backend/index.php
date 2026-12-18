@@ -28,6 +28,8 @@ require_once __DIR__ . '/rest/services/AuthService.php';
 
 /* ---------- Učitavanje middlewarea ---------- */
 require_once __DIR__ . '/middleware/AuthMiddleware.php';
+require_once __DIR__ . '/middleware/RoleMiddleware.php';
+require_once __DIR__ . '/utils/Roles.php';
 
 /* ---------- Registracija servisa u FlightPHP ---------- */
 // Nakon registracije ruta može pozvati npr. Flight::grad_service()->get_all().
@@ -93,8 +95,7 @@ require_once __DIR__ . '/rest/routes/StatistikaRoutes.php';
 require_once __DIR__ . '/rest/routes/NominatimRoutes.php';
 require_once __DIR__ . '/rest/routes/AuthRoutes.php';
 
-// PAŽNJA: /admin putanje još nisu zaštićene prijavom i ulogama.
-// U ovoj fazi M4 JWT testiramo na ruti /auth/me. Administratorske rute još koristimo samo lokalno;
-// njihovu zaštitu middlewareom dodajemo u narednoj fazi.
+// Administratorske rute imaju AuthMiddleware i RoleMiddleware (uloga admin).
+// Javne rute ostaju dostupne bez JWT tokena; /auth/me zahtijeva autentikaciju.
 
 Flight::start();

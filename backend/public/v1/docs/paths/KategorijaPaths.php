@@ -118,6 +118,7 @@ class KategorijaPaths
 
     #[OA\Post(
         path: '/admin/kategorije',
+        security: [['bearerAuth' => []]],
         tags: ['kategorije'],
         summary: 'Dodavanje kategorije',
         description: "**Svrha:** Dodaje novu kategoriju majstorluka u hijerarhijsko stablo.\n\n" .
@@ -127,13 +128,23 @@ class KategorijaPaths
             "mala slova.\n\n" .
             "**Rezultat:** HTTP 201 i novi zapis; HTTP 400 kada naziv nije valjan, već postoji ili roditelj " .
             "nije ispravan.\n\n" .
-            "**Pristup:** Administratorska ruta; u M3 /admin još nije zaštićen prijavom.",
+            "**Pristup:** Potreban je ispravan JWT i uloga admin.",
         requestBody: new OA\RequestBody(
             description: "JSON s nazivom i opcionalnim roditelj_id.",
             required: true,
             content: new OA\JsonContent(ref: '#/components/schemas/KategorijaInput')
         ),
         responses: [
+            new OA\Response(
+                response: 401,
+                description: 'Nedostajući, neispravan ili istekao JWT token',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Potreban je administratorski pristup',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
             new OA\Response(
                 response: 201,
                 description: 'Kreirani zapis',
@@ -150,6 +161,7 @@ class KategorijaPaths
 
     #[OA\Put(
         path: '/admin/kategorije/{id}',
+        security: [['bearerAuth' => []]],
         tags: ['kategorije'],
         summary: 'Izmjena ili premještanje kategorije',
         description: "**Svrha:** Mijenja naziv kategorije i/ili je premješta pod drugog roditelja.\n\n" .
@@ -179,6 +191,16 @@ class KategorijaPaths
         ),
         responses: [
             new OA\Response(
+                response: 401,
+                description: 'Nedostajući, neispravan ili istekao JWT token',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Potreban je administratorski pristup',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
                 response: 200,
                 description: 'Odgovor',
                 content: new OA\JsonContent(ref: '#/components/schemas/Kategorija')
@@ -199,6 +221,7 @@ class KategorijaPaths
 
     #[OA\Delete(
         path: '/admin/kategorije/{id}',
+        security: [['bearerAuth' => []]],
         tags: ['kategorije'],
         summary: 'Brisanje kategorije',
         description: "**Svrha:** Briše jednu kategoriju iz stabla.\n\n" .
@@ -221,6 +244,16 @@ class KategorijaPaths
             )
         ],
         responses: [
+            new OA\Response(
+                response: 401,
+                description: 'Nedostajući, neispravan ili istekao JWT token',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Potreban je administratorski pristup',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
             new OA\Response(
                 response: 200,
                 description: 'Poruka o uspjehu',

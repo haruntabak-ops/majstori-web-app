@@ -15,6 +15,7 @@ class NominatimPaths
 {
     #[OA\Get(
         path: '/lokacije/pretraga',
+        security: [['bearerAuth' => []]],
         tags: ['nominatim'],
         summary: 'Pronalaženje koordinata grada preko Nominatima',
         description: "**Svrha:** Pomoćna pretraga grada putem vanjskog Nominatim API-ja radi pronalaženja koordinata, " .
@@ -38,6 +39,16 @@ class NominatimPaths
             )
         ],
         responses: [
+            new OA\Response(
+                response: 401,
+                description: 'Nedostajući, neispravan ili istekao JWT token',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Potreban je administratorski pristup',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
             new OA\Response(
                 response: 200,
                 description: 'Odgovor',

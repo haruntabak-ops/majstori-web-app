@@ -6,7 +6,7 @@
  * KategorijaService provjerava duplikate i cikluse (V002), dozvoljava brisanje samo listova (V001) i pri brisanju lista uklanja
  * povezane zapise iz MAJSTOR_KATEGORIJE u transakciji (A001), ali ne briše profile majstora.
  *
- * U M4 će /admin rute zahtijevati administratorsku autorizaciju.
+ * U M4 /admin rute zahtijevaju ispravan JWT i administratorsku ulogu.
  * Swagger opisi: backend/public/v1/docs/paths/KategorijaPaths.php.
  */
 
@@ -50,7 +50,7 @@ Flight::route('GET /kategorije/@id:[0-9]+', function ($id) {
 Flight::route('POST /admin/kategorije', function () {
     $data = Flight::request()->data->getData();
     Flight::json(Flight::kategorija_service()->add($data), 201);
-});
+})->addMiddleware([new AuthMiddleware(), new RoleMiddleware([Roles::ADMIN])]);
 
 /**
  * PUT /admin/kategorije/{id} – mijenja naziv kategorije ili je premješta pod drugog roditelja.
@@ -60,7 +60,7 @@ Flight::route('POST /admin/kategorije', function () {
 Flight::route('PUT /admin/kategorije/@id:[0-9]+', function ($id) {
     $data = Flight::request()->data->getData();
     Flight::json(Flight::kategorija_service()->update($data, $id));
-});
+})->addMiddleware([new AuthMiddleware(), new RoleMiddleware([Roles::ADMIN])]);
 
 /**
  * DELETE /admin/kategorije/{id} – briše samo kategoriju bez potkategorija (list u stablu).
@@ -71,4 +71,4 @@ Flight::route('DELETE /admin/kategorije/@id:[0-9]+', function ($id) {
     // Cijeli postupak provjere, brisanja veza i transakcije obavlja KategorijaService::delete().
     Flight::kategorija_service()->delete($id);
     Flight::json(['message' => 'Kategorija je obrisana.']);
-});
+})->addMiddleware([new AuthMiddleware(), new RoleMiddleware([Roles::ADMIN])]);

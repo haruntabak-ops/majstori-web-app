@@ -6,8 +6,8 @@
  * Zato su GET jedne veze i DELETE definisani s OBA ID-a, a PUT mijenja kompletan izbor kategorija jednog majstora.
  * MajstorKategorijaService provjerava da majstor i kategorija postoje, odbija duplikate i mijenja izbor u transakciji (P004).
  *
- * PUT rute su administratorske za potrebe CRUD testiranja; /moji-majstorluci pravit ćemo u M4 uz JWT identitet.
- * U M4 sve /admin rute treba zaštititi provjerom uloge.
+ * Administratorske CRUD rute ostaju za potrebe M3 i Swagger testiranja; aplikacija koristi /moji-majstorluci uz JWT identitet.
+ * U M4 sve /admin rute zahtijevaju ispravan JWT i ulogu admin.
  * Swagger opisi: backend/public/v1/docs/paths/MajstorKategorijaPaths.php.
  */
 
@@ -17,7 +17,7 @@
  */
 Flight::route('GET /admin/majstor-kategorije', function () {
     Flight::json(Flight::majstor_kategorija_service()->get_all());
-});
+})->addMiddleware([new AuthMiddleware(), new RoleMiddleware([Roles::ADMIN])]);
 
 /**
  * GET /majstori/{majstor_id}/majstorluci – vraća direktno odabrane kategorije jednog javnog profila majstora.
@@ -34,7 +34,7 @@ Flight::route('GET /majstori/@majstor_id:[0-9]+/majstorluci', function ($majstor
  */
 Flight::route('GET /admin/majstor-kategorije/kategorija/@id:[0-9]+', function ($id) {
     Flight::json(Flight::majstor_kategorija_service()->get_by_kategorija_id($id));
-});
+})->addMiddleware([new AuthMiddleware(), new RoleMiddleware([Roles::ADMIN])]);
 
 /**
  * GET /admin/majstor-kategorije/{majstor_id}/{kategorija_id} – vraća jedan par iz vezne tabele.
@@ -42,7 +42,7 @@ Flight::route('GET /admin/majstor-kategorije/kategorija/@id:[0-9]+', function ($
  */
 Flight::route('GET /admin/majstor-kategorije/@majstor_id:[0-9]+/@kategorija_id:[0-9]+', function ($majstor_id, $kategorija_id) {
     Flight::json(Flight::majstor_kategorija_service()->get_by_keys($majstor_id, $kategorija_id));
-});
+})->addMiddleware([new AuthMiddleware(), new RoleMiddleware([Roles::ADMIN])]);
 
 /**
  * POST /admin/majstor-kategorije – dodaje jednu direktnu vezu između profila i kategorije.
@@ -52,7 +52,7 @@ Flight::route('GET /admin/majstor-kategorije/@majstor_id:[0-9]+/@kategorija_id:[
 Flight::route('POST /admin/majstor-kategorije', function () {
     $data = Flight::request()->data->getData();
     Flight::json(Flight::majstor_kategorija_service()->add($data), 201);
-});
+})->addMiddleware([new AuthMiddleware(), new RoleMiddleware([Roles::ADMIN])]);
 
 /**
  * PUT /admin/majstori/{majstor_id}/majstorluci – zamjenjuje kompletan izbor direktnih kategorija jednog majstora.
@@ -64,7 +64,7 @@ Flight::route('PUT /admin/majstori/@majstor_id:[0-9]+/majstorluci', function ($m
     $data = Flight::request()->data->getData();
     // Servis odlučuje koje veze treba dodati ili obrisati; ruta samo čita niz poslanih ID-jeva.
     Flight::json(Flight::majstor_kategorija_service()->zamijeni_izbor($majstor_id, $data['kategorija_ids'] ?? null));
-});
+})->addMiddleware([new AuthMiddleware(), new RoleMiddleware([Roles::ADMIN])]);
 
 /**
  * DELETE /admin/majstor-kategorije/{majstor_id}/{kategorija_id} – briše tačno jednu vezu.
@@ -74,4 +74,27 @@ Flight::route('PUT /admin/majstori/@majstor_id:[0-9]+/majstorluci', function ($m
 Flight::route('DELETE /admin/majstor-kategorije/@majstor_id:[0-9]+/@kategorija_id:[0-9]+', function ($majstor_id, $kategorija_id) {
     Flight::majstor_kategorija_service()->delete_by_keys($majstor_id, $kategorija_id);
     Flight::json(['message' => 'Veza majstora i kategorije je obrisana.']);
-});
+})->addMiddleware([new AuthMiddleware(), new RoleMiddleware([Roles::ADMIN])]);
+
+/**
+ * GET /moji-majstorluci – vraća direktne odabire prijavljenog majstora (P004).
+ * Ulaz: JWT token. Servis pronalazi ID njegovog profila prema ID-u korisničkog računa.
+ * Izlaz: niz direktnih veza (200); 404 ako korisnik još nema profil.
+ */
+Flight::route('GET /moji-majstorluci', function () {
+    $user = Flight::get('user');
+    $korisnik_id = $user['id'];
+    Flight::json(Flight::majstor_service()->get_moji_majstorluci($korisnik_id));
+})->addMiddleware([new AuthMiddleware(), new RoleMiddleware([Roles::MAJSTOR])]);
+
+/**
+ * PUT /moji-majstorluci – sprema kompletan izbor vlastitih direktnih kategorija (P004).
+ * Ulaz: JWT token i JSON {"kategorija_ids": [12, 15, 18]}; [] uklanja sve veze.
+ * Izlaz: konačan izbor veza (200), greška 400 za neispravne kategorije ili 404 bez profila.
+ */
+Flight::route('PUT /moji-majstorluci', function () {
+    $user = Flight::get('user');
+    $korisnik_id = $user['id'];
+    $data = Flight::request()->data->getData();
+    Flight::json(Flight::majstor_service()->sacuvaj_moje_majstorluke($korisnik_id, $data['kategorija_ids'] ?? null));
+})->addMiddleware([new AuthMiddleware(), new RoleMiddleware([Roles::MAJSTOR])]);

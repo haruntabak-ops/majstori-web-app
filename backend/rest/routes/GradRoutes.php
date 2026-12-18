@@ -6,7 +6,7 @@
  * Administratorske rute služe za CRUD. Postojeći frontend nudi dodavanje grada tek poslije provjere lokacije na karti (P009, V004),
  * ali M3 zahtijeva i PUT/DELETE operacije. GradService odbija izmjenu ili brisanje grada koji već koriste profili majstora.
  *
- * PUT i DELETE nisu predviđeni kao dugmad u administratorskom GUI-ju (P010). U M4 ćemo /admin rute zaštititi autorizacijom.
+ * PUT i DELETE nisu predviđeni kao dugmad u administratorskom GUI-ju (P010). U M4 /admin rute štitimo autentikacijom i autorizacijom.
  * Swagger opise ovih ruta dodat ćemo u backend/public/v1/docs/paths/GradPaths.php.
  */
 
@@ -37,7 +37,7 @@ Flight::route('POST /admin/gradovi', function () {
     // Tijelo HTTP zahtjeva pretvaramo u PHP niz i prosljeđujemo servisu; ovdje nema SQL-a ni validacije.
     $data = Flight::request()->data->getData();
     Flight::json(Flight::grad_service()->add($data), 201);
-});
+})->addMiddleware([new AuthMiddleware(), new RoleMiddleware([Roles::ADMIN])]);
 
 /**
  * PUT /admin/gradovi/{id} – mijenja naziv ili koordinate postojećeg grada.
@@ -47,7 +47,7 @@ Flight::route('POST /admin/gradovi', function () {
 Flight::route('PUT /admin/gradovi/@id:[0-9]+', function ($id) {
     $data = Flight::request()->data->getData();
     Flight::json(Flight::grad_service()->update($data, $id));
-});
+})->addMiddleware([new AuthMiddleware(), new RoleMiddleware([Roles::ADMIN])]);
 
 /**
  * DELETE /admin/gradovi/{id} – briše grad samo ako ga ne koristi nijedan profil majstora.
@@ -57,4 +57,4 @@ Flight::route('PUT /admin/gradovi/@id:[0-9]+', function ($id) {
 Flight::route('DELETE /admin/gradovi/@id:[0-9]+', function ($id) {
     Flight::grad_service()->delete($id);
     Flight::json(['message' => 'Grad je obrisan.']);
-});
+})->addMiddleware([new AuthMiddleware(), new RoleMiddleware([Roles::ADMIN])]);

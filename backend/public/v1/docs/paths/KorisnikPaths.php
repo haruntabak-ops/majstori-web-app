@@ -15,6 +15,7 @@ class KorisnikPaths
 {
     #[OA\Get(
         path: '/admin/korisnici',
+        security: [['bearerAuth' => []]],
         tags: ['korisnici'],
         summary: 'Dohvat korisnika i njihovih profila',
         description: "**Svrha:** Vraća listu korisničkih računa, a uz svaki račun i njegov profil majstora ako " .
@@ -22,9 +23,18 @@ class KorisnikPaths
             "**Podaci:** Račun sadrži ID, e-mail i ulogu (admin ili majstor). Polje profil je null ako " .
             "profil nije kreiran; za postojeći profil vraćaju se podaci iz tabele MAJSTORI.\n\n" .
             "**Sigurnost:** Lozinka i lozinka_hash se ne vraćaju u JSON odgovoru.\n\n" .
-            "**Rezultat:** HTTP 200 i niz korisnika s profilima. Ruta je namijenjena administraciji; u M3 " .
-            "još nema provjere prijave.",
+            "**Rezultat:** HTTP 200 i niz korisnika s profilima. Ruta zahtijeva ispravan JWT i ulogu admin.",
         responses: [
+            new OA\Response(
+                response: 401,
+                description: 'Nedostajući, neispravan ili istekao JWT token',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Potreban je administratorski pristup',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
             new OA\Response(
                 response: 200,
                 description: 'Niz rezultata',
@@ -36,6 +46,7 @@ class KorisnikPaths
 
     #[OA\Get(
         path: '/admin/korisnici/{id}',
+        security: [['bearerAuth' => []]],
         tags: ['korisnici'],
         summary: 'Dohvat korisnika i njegovog profila',
         description: "**Svrha:** Vraća jedan korisnički račun i njegov eventualni profil majstora.\n\n" .
@@ -55,6 +66,16 @@ class KorisnikPaths
         ],
         responses: [
             new OA\Response(
+                response: 401,
+                description: 'Nedostajući, neispravan ili istekao JWT token',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Potreban je administratorski pristup',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
                 response: 200,
                 description: 'Odgovor',
                 content: new OA\JsonContent(ref: '#/components/schemas/KorisnikSaProfilom')
@@ -70,6 +91,7 @@ class KorisnikPaths
 
     #[OA\Post(
         path: '/admin/korisnici',
+        security: [['bearerAuth' => []]],
         tags: ['korisnici'],
         summary: 'Kreiranje korisničkog računa',
         description: "**Svrha:** Kreira novi korisnički račun (bez automatskog kreiranja profila majstora).\n\n" .
@@ -79,13 +101,23 @@ class KorisnikPaths
             "samo kao bcrypt hash (nikada kao običan tekst).\n\n" .
             "**Rezultat:** HTTP 201 i novi račun bez lozinke ili hasha; HTTP 400 za neispravne podatke ili " .
             "postojeći e-mail.\n\n" .
-            "**Pristup:** Administratorska ruta; autentikacija i autorizacija još nisu uključene u M3.",
+            "**Pristup:** Potreban je ispravan JWT i uloga admin.",
         requestBody: new OA\RequestBody(
             description: "JSON s e-mailom, lozinkom i opcionalnom ulogom.",
             required: true,
             content: new OA\JsonContent(ref: '#/components/schemas/KorisnikInput')
         ),
         responses: [
+            new OA\Response(
+                response: 401,
+                description: 'Nedostajući, neispravan ili istekao JWT token',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Potreban je administratorski pristup',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
             new OA\Response(
                 response: 201,
                 description: 'Kreirani zapis',
@@ -102,6 +134,7 @@ class KorisnikPaths
 
     #[OA\Put(
         path: '/admin/korisnici/{id}',
+        security: [['bearerAuth' => []]],
         tags: ['korisnici'],
         summary: 'Izmjena korisničkog računa',
         description: "**Svrha:** Mijenja e-mail, ulogu i/ili lozinku postojećeg korisničkog računa.\n\n" .
@@ -130,6 +163,16 @@ class KorisnikPaths
         ),
         responses: [
             new OA\Response(
+                response: 401,
+                description: 'Nedostajući, neispravan ili istekao JWT token',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Potreban je administratorski pristup',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
                 response: 200,
                 description: 'Odgovor',
                 content: new OA\JsonContent(ref: '#/components/schemas/Korisnik')
@@ -150,6 +193,7 @@ class KorisnikPaths
 
     #[OA\Delete(
         path: '/admin/korisnici/{id}',
+        security: [['bearerAuth' => []]],
         tags: ['korisnici'],
         summary: 'Brisanje korisničkog računa',
         description: "**Svrha:** Briše korisnički račun.\n\n" .
@@ -170,6 +214,16 @@ class KorisnikPaths
             )
         ],
         responses: [
+            new OA\Response(
+                response: 401,
+                description: 'Nedostajući, neispravan ili istekao JWT token',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Potreban je administratorski pristup',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
             new OA\Response(
                 response: 200,
                 description: 'Poruka o uspjehu',

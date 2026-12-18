@@ -1,20 +1,28 @@
 <!DOCTYPE html>
+<!-- Ovo je osnovni dokument SPA aplikacije. lang="bs" označava bosanski jezik dokumenta; dokument se učita jednom, a sadržaj stranica mijenja SPApp. -->
 <html lang="bs">
 <head>
+<!-- UTF-8 omogućava ispravan prikaz slova č, ć, ž itd. viewport omogućava da se stranica prilagodi širini mobilnog ekrana. -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Majstori | Web aplikacija</title>
+  <link rel="icon" href="data:,">
+<!-- Biblioteka spapp.css skriva neaktivne section elemente, a prikazuje sekciju čiji id odgovara URL hash-u zahvaljujući selektoru :target. Zadnja sekcija je vidljiva kada hash nije postavljen.
+     style.css je naš dizajn aplikacije i učitava se poslije bibliotečkog CSS-a. -->
+  <link rel="stylesheet" href="css/spapp.css">
   <link rel="stylesheet" href="css/style.css">
-  <script src="https://code.jquery.com/jquery-3.7.1.min.js" defer></script>
-  <script src="js/app.js" defer></script>
+
 </head>
 <body>
+<!-- Glavni okvir ima dva dijela: sidebar (stalni lijevi meni) i main-area (zaglavlje, promjenjivi sadržaj i footer). CSS klase određuju izgled i raspored. -->
   <div class="app-shell">
     <aside class="sidebar">
+<!-- Naziv aplikacije i početni link. href="#pocetna" mijenja hash URL-a, a SPApp prati tu promjenu. SVG je vektorska ikona koja se može povećavati bez gubitka kvaliteta. -->
       <a class="brand" href="#pocetna" aria-label="Majstori - početna">
         <span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4l-3 3-3-3 3-3Z"/></svg></span>
         <span><strong>Majstori</strong><small>Web aplikacija</small><span class="app-author">Harun Tabak · IBU · 2026</span></span>
       </a>
+<!-- Privremeni select za simulaciju uloga, ne stvarna prijava. id demoRole koristi app.js za čitanje izabrane vrijednosti (anonymous, artisan ili admin). -->
       <div class="role-demo-picker">
         <label for="demoRole">Izbor uloge <span>(privremeno za M1)</span></label>
         <select id="demoRole" aria-label="Izbor uloge, privremeno za M1">
@@ -24,6 +32,8 @@
         </select>
       </div>
 
+<!-- Meni za anonimne korisnike. data-menu-section označava kojoj ulozi pripada grupa; app.js sakriva grupe za druge uloge.
+     Link href određuje SPApp stranicu, a data-page služi app.js za označavanje aktivnog linka. -->
       <div class="nav-section-label" data-menu-section="anonymous">GLAVNI MENI</div>
       <nav class="main-nav" data-menu-section="anonymous" aria-label="Glavni meni">
         <a href="#pocetna" class="nav-link active" data-page="pocetna"><span class="nav-icon">⌂</span><span>Početna</span></a>
@@ -31,6 +41,7 @@
         <a href="#prijava" class="nav-link" data-page="prijava"><span class="nav-icon">↪</span><span>Prijava</span></a>
       </nav>
 
+<!-- Meni majstora: lični profil, majstorluci i promjena lozinke. Ključevi linkova moraju odgovarati id vrijednostima u main#spapp. -->
       <div class="nav-section-label" data-menu-section="artisan">MOJ NALOG</div>
       <nav class="main-nav" data-menu-section="artisan" aria-label="Moj nalog">
         <a href="#moj-profil" class="nav-link" data-page="moj-profil"><span class="nav-icon">♙</span><span>Moj profil</span></a>
@@ -38,6 +49,7 @@
         <a href="#promjena-lozinke" class="nav-link" data-page="promjena-lozinke"><span class="nav-icon">▣</span><span>Promjena lozinke</span></a>
       </nav>
 
+<!-- Administratorski meni, koji se prikazuje pri izboru admin demo uloge. Ovo skrivanje menija nije sigurnosna kontrola pristupa. -->
       <div class="nav-section-label" data-menu-section="admin">ADMINISTRACIJA</div>
       <nav class="main-nav" data-menu-section="admin" aria-label="Administracija">
         <a href="#korisnici" class="nav-link" data-page="korisnici"><span class="nav-icon">♧</span><span>Korisnici</span></a>
@@ -45,21 +57,25 @@
         <a href="#gradovi" class="nav-link" data-page="gradovi"><span class="nav-icon">⌖</span><span>Gradovi</span></a>
       </nav>
 
+<!-- Donji dio bočnog menija s informacijom da su podaci probni i linkom za odjavu. Odjava je samo demonstracijski view. -->
       <div class="sidebar-bottom">
         <div class="prototype-note"><span class="status-dot"></span><span>Prikaz za M1<br><small>Probni podaci</small></span></div>
         <a href="#odjava" class="nav-link logout-link" data-page="odjava"><span class="nav-icon">⇥</span><span>Odjava</span></a>
       </div>
     </aside>
 
-    <main class="main-area">
+    <div class="main-area">
+<!-- Zaglavlje ostaje prisutno pri navigaciji. app.js prati hash i mijenja pageBreadcrumb i pageTitle bez ponovnog učitavanja dokumenta. -->
       <header class="topbar">
         <div class="topbar-left">
+<!-- Dugme za otvaranje bočnog menija na užim ekranima; app.js povezuje mobileMenu s klasom open na sidebaru. -->
           <button class="mobile-menu" id="mobileMenu" aria-label="Otvori meni">☰</button>
           <div>
             <div class="breadcrumb">Majstori <span>/</span> <strong id="pageBreadcrumb">Početna</strong></div>
             <h1 id="pageTitle">Početna</h1>
           </div>
         </div>
+<!-- Statička SVG ilustracija u zaglavlju; odvojena je od JavaScript funkcionalnosti i sadržaja view-ova. -->
         <div class="header-banner" aria-label="Majstori – povezujemo ljude s pouzdanim majstorima">
           <svg viewBox="0 0 560 100" role="img" aria-hidden="true">
             <rect x="1" y="1" width="558" height="98" rx="15" fill="#eef5ff"/>
@@ -74,6 +90,7 @@
             <path d="M400 22h100M400 34h76M400 46h88" stroke="#c4d8fa" stroke-width="5" stroke-linecap="round"/>
           </svg>
         </div>
+<!-- Zaglavlje prikazuje ime/status demo uloge, koje ažurira primijeniDemoUlogu() u app.js. -->
         <div class="account-card">
           <div class="avatar" aria-hidden="true">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-4 3-6 7-6s6.5 2 7 6"/></svg>
@@ -85,13 +102,45 @@
         </div>
       </header>
 
-      <section class="page-content" id="pageContent" aria-live="polite">
-        <div class="loading">Učitavanje stranice…</div>
-      </section>
+<!-- Svaka section sekcija predstavlja mjesto gdje SPApp učitava jedan view. id je naziv frontend rute, a data-load je naziv HTML fajla iz templateDir (views/).
+     SPApp prvi put AJAX-om učitava taj fajl, a pri povratku zadržava njegov HTML i ponovo poziva onReady. Zadnja sekcija i defaultView iz app.js predstavljaju početnu stranicu. -->
+      <main id="spapp" class="page-content" aria-live="polite">
+        <section id="pretraga" data-load="pretraga.html"></section>
+        <section id="profil-majstora" data-load="profil-majstora.html"></section>
+        <section id="prijava" data-load="prijava.html"></section>
+        <section id="moj-profil" data-load="moj-profil.html"></section>
+        <section id="moji-majstorluci" data-load="moji-majstorluci.html"></section>
+        <section id="promjena-lozinke" data-load="promjena-lozinke.html"></section>
+        <section id="korisnici" data-load="korisnici.html"></section>
+        <section id="kategorije" data-load="kategorije.html"></section>
+        <section id="gradovi" data-load="gradovi.html"></section>
+        <section id="odjava" data-load="odjava.html"></section>
+        <section id="pocetna" data-load="pocetna.html"><div class="notice spapp-loading">Učitavanje početne stranice...</div></section>
+      </main>
+<!-- Footer je zajednički svim prikazima i ne mijenja se kada SPApp učita drugi view. -->
       <footer class="footer"><span>Majstori Web App</span><span>Milestone 1 · Statički prikaz</span></footer>
-    </main>
+    </div>
   </div>
 
-        
+<!-- Prvo učitavamo jednu kopiju jQuery biblioteke, pa SPApp dodatak koji se veže za jQuery. Ponovno učitavanje jQueryja nakon SPApp-a može ukloniti njegovu funkciju $.spapp. -->
+  <script src="js/lib/jquery.min.js"></script>
+  <script src="js/lib/jquery.spapp.js"></script>
+<!-- Demonstracijski nizovi se učitavaju prije funkcija koje ih koriste; category-tree.js sadrži zajedničke funkcije za stablo kategorija. -->
+  <script src="js/demo-data.js"></script>
+  <script src="js/category-tree.js"></script>
+<!-- Svaki fajl pages/ definiše JavaScript objekt i init() za jedan HTML view. Učitavamo ih prije app.js da objekti već postoje kada se registruju rute. -->
+  <script src="js/pages/pocetna-page.js"></script>
+  <script src="js/pages/pretraga-page.js"></script>
+  <script src="js/pages/profil-majstora-page.js"></script>
+  <script src="js/pages/prijava-page.js"></script>
+  <script src="js/pages/moj-profil-page.js"></script>
+  <script src="js/pages/moji-majstorluci-page.js"></script>
+  <script src="js/pages/promjena-lozinke-page.js"></script>
+  <script src="js/pages/korisnici-page.js"></script>
+  <script src="js/pages/kategorije-page.js"></script>
+  <script src="js/pages/gradovi-page.js"></script>
+  <script src="js/pages/odjava-page.js"></script>
+<!-- app.js ide posljednji jer koristi sve prethodne biblioteke, podatke i objekte stranica; registruje rute, priprema meni i pokreće SPApp. -->
+  <script src="js/app.js"></script>
 </body>
 </html>

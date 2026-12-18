@@ -1,2 +1,5 @@
+<!-- Statički prikaz prijave koji koristi PrijavaPage.init(). -->
 <div class="page-heading"><div><p class="eyebrow">Korisnički račun</p><h2>Prijava u aplikaciju</h2><p>Ovo je statički prikaz forme za M1. Stvarna provjera podataka dolazi u kasnijoj fazi.</p></div></div>
+<!-- loginForm sadrži obavezna polja za email i lozinku. type="password" vizuelno prikriva unos; ne znači da je uvedena autentikacija ili enkripcija.
+     Dugme type="submit" pokreće demonstracijski događaj, a loginMessage prikazuje poruku bez provjere računa. -->
       <div class="card" style="max-width:560px"><div class="notice">Prijava još nije povezana s bazom. Polja služe za prikaz izgleda u prvoj fazi projekta.</div><form id="loginForm" class="content-stack"><div class="field"><label for="email">E-mail adresa</label><input id="email" type="email" placeholder="ime@primjer.ba" required></div><div class="field"><label for="password">Lozinka</label><input id="password" type="password" placeholder="Unesite lozinku" required></div><button class="button" type="submit">Prijavi se</button><p id="loginMessage" class="muted"></p></form></div>

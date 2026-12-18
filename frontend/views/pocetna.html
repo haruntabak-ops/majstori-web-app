@@ -1,3 +1,4 @@
+<!-- Početna stranica s naslovom i linkom na #pretraga. SPApp učitava ovaj fragment u section pocetna. -->
 <div class="page-heading home-heading">
   <div>
     <p class="eyebrow">Dobro došli</p>
@@ -6,12 +7,14 @@
   </div>
   <a class="button" href="#pretraga">⌕ &nbsp; Pretraži majstore</a>
 </div>
+<!-- Tri kartice statistike. ID-evi statArtisans, statCategories i statCities povezuju elemente s PocetnaPage.init() koji zamjenjuje početne nule demo vrijednostima. -->
 <div class="grid grid-3 home-stats">
   <div class="card stat-card"><div class="stat-icon">♙</div><div><p class="stat-label">Majstori u bazi</p><strong class="stat-number" id="statArtisans">0</strong></div></div>
   <div class="card stat-card"><div class="stat-icon">☷</div><div><p class="stat-label">Kategorije majstorluka</p><strong class="stat-number" id="statCategories">0</strong></div></div>
   <div class="card stat-card"><div class="stat-icon">⌖</div><div><p class="stat-label">Gradovi</p><strong class="stat-number" id="statCities">0</strong></div></div>
 </div>
 <p class="demo-disclaimer">Brojevi su probni podaci za M1 demonstraciju, nisu preuzeti iz baze.</p>
+<!-- Upute za korisnika koriste ol (numerisanu listu) i li stavke; link vodi na view pretrage. -->
 <div class="card how-to-search">
   <h3>Kako pretraživati majstore?</h3>
   <ol>

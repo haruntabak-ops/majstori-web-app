@@ -2,7 +2,7 @@
 /**
  * Ulazna tačka našeg REST API-ja (po uzoru na Week 06 backend/index.php).
  *
- * HTTP zahtjev -> ruta -> servis -> DAO -> MySQL
+ * HTTP zahtjev -> [middleware] -> ruta -> servis -> DAO -> MySQL
  *
  * Ovdje učitavamo servise, registrujemo ih u FlightPHP i centralno
  * pretvaramo greške u JSON odgovore i učitavamo sve REST rute.
@@ -24,6 +24,10 @@ require_once __DIR__ . '/rest/services/MajstorKategorijaService.php';
 require_once __DIR__ . '/rest/services/PretragaService.php';
 require_once __DIR__ . '/rest/services/StatistikaService.php';
 require_once __DIR__ . '/rest/services/NominatimService.php';
+require_once __DIR__ . '/rest/services/AuthService.php';
+
+/* ---------- Učitavanje middlewarea ---------- */
+require_once __DIR__ . '/middleware/AuthMiddleware.php';
 
 /* ---------- Registracija servisa u FlightPHP ---------- */
 // Nakon registracije ruta može pozvati npr. Flight::grad_service()->get_all().
@@ -35,6 +39,7 @@ Flight::register('majstor_kategorija_service', 'MajstorKategorijaService');
 Flight::register('pretraga_service', 'PretragaService');
 Flight::register('statistika_service', 'StatistikaService');
 Flight::register('nominatim_service', 'NominatimService');
+Flight::register('auth_service', 'AuthService');
 
 /* ---------- Centralna obrada grešaka ---------- */
 // Servisne HttpException greške čuvaju svoj status (400, 404, 409, 503...).
@@ -86,8 +91,10 @@ require_once __DIR__ . '/rest/routes/MajstorKategorijaRoutes.php';
 require_once __DIR__ . '/rest/routes/PretragaRoutes.php';
 require_once __DIR__ . '/rest/routes/StatistikaRoutes.php';
 require_once __DIR__ . '/rest/routes/NominatimRoutes.php';
+require_once __DIR__ . '/rest/routes/AuthRoutes.php';
 
 // PAŽNJA: /admin putanje još nisu zaštićene prijavom i ulogama.
-// U M3 ih koristimo samo lokalno. Autentikaciju i autorizaciju dodajemo u M4.
+// U ovoj fazi M4 JWT testiramo na ruti /auth/me. Administratorske rute još koristimo samo lokalno;
+// njihovu zaštitu middlewareom dodajemo u narednoj fazi.
 
 Flight::start();

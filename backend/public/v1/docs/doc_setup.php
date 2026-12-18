@@ -12,6 +12,16 @@ use OpenApi\Attributes as OA;
     version: '1.0'
 )]
 #[OA\Server(url: API_BASE_URL, description: 'Trenutni server')]
+// Za zaštićene rute: prijava -> kopiranje tokena -> dugme Authorize u Swaggeru.
+#[OA\SecurityScheme(securityScheme: 'bearerAuth', type: 'http', scheme: 'bearer', bearerFormat: 'JWT')]
+#[OA\Schema(
+    schema: 'AuthResponse',
+    properties: [
+        new OA\Property(property: 'user', ref: '#/components/schemas/Korisnik'),
+        new OA\Property(property: 'token', type: 'string',
+            description: 'JWT token za Authorization: Bearer zahtjeve.')
+    ]
+)]
 
 /* Zajednički odgovori */
 #[OA\Schema(

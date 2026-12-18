@@ -23,6 +23,20 @@ class Config
     // Prije objave aplikacije postaviti prepoznatljiv User-Agent s kontaktom u okruženju.
     public static function NOMINATIM_USER_AGENT() { return self::get_env('NOMINATIM_USER_AGENT', 'MajstoriWebApp/1.0'); }
 
+    /* ---------- Autentikacija (JWT) ---------- */
+    /** Dugačak slučajni tajni ključ (najmanje 32 znaka); stvarna vrijednost samo u lokalnoj konfiguraciji. */
+    public static function JWT_SECRET()
+    {
+        $secret = self::get_env('JWT_SECRET', '');
+        if (strlen($secret) < 32) {
+            throw new RuntimeException('JWT_SECRET mora imati najmanje 32 znaka.');
+        }
+        return $secret;
+    }
+
+    /** Trajanje JWT tokena u sekundama (podrazumijevano 24 sata). */
+    public static function JWT_EXPIRATION() { return self::get_env('JWT_EXPIRATION', 60 * 60 * 24); }
+
     /**
      * Environment variables (set on the server) win over the default values above.
      */

@@ -41,7 +41,7 @@ const KorisniciController = {
             e.preventDefault();
             const lozinka = $("#resetUserPassword").val();
             if (lozinka !== $("#resetUserConfirm").val()) {
-                $("#userDetailsMessage").text("Nova lozinka i potvrda se ne podudaraju.");
+                $("#userDetailsMessage").text("Nova lozinka i potvrda se ne podudaraju.").attr("data-status", "error");
                 return;
             }
             if (!window.confirm("Potvrđujete li resetovanje lozinke na zahtjev korisnika?")) return;
@@ -56,15 +56,15 @@ const KorisniciController = {
         // GET /admin/korisnici već vraća povezane profile s nazivima gradova.
         const broj = ++KorisniciController.brojZahtjeva;
         $("#usersTableBody").empty();
-        $("#newUserMessage").text("Učitavanje korisnika...");
+        $("#newUserMessage").text("Učitavanje korisnika...").attr("data-status", "info");
         $("#addUser, #newUserForm :input").prop("disabled", true);
         KorisnikService.getAll(function (korisnici) {
             if (broj !== KorisniciController.brojZahtjeva) return;
             KorisniciController.prikaziTabelu(korisnici);
-            $("#newUserMessage").text(poruka);
+            $("#newUserMessage").text(poruka).attr("data-status", "success");
             $("#addUser, #newUserForm :input").prop("disabled", false);
         }, function (message) {
-            if (broj === KorisniciController.brojZahtjeva) $("#newUserMessage").text(message);
+            if (broj === KorisniciController.brojZahtjeva) $("#newUserMessage").text(message).attr("data-status", "error");
         });
     },
 
@@ -89,13 +89,13 @@ const KorisniciController = {
     dodaj: function () {
         const podaci = {email: $("#newUserEmail").val().trim(), lozinka: $("#newUserPassword").val(), uloga: $("#newUserRole").val()};
         $("#newUserForm :input, #addUser").prop("disabled", true);
-        $("#newUserMessage").text("Kreiranje računa...");
+        $("#newUserMessage").text("Kreiranje računa...").attr("data-status", "info");
         KorisnikService.add(podaci, function () {
             document.getElementById("newUserForm").reset();
             $("#newUserPanel").prop("hidden", true);
             KorisniciController.ucitaj("Korisnički račun je uspješno kreiran.");
         }, function (message) {
-            $("#newUserMessage").text(message);
+            $("#newUserMessage").text(message).attr("data-status", "error");
             $("#newUserForm :input, #addUser").prop("disabled", false);
         });
     },
@@ -126,10 +126,10 @@ const KorisniciController = {
             $("#ownPasswordNote").prop("hidden", !vlastiti);
             $("#deleteUser").prop("hidden", vlastiti);
             $("#userDetails :input").prop("disabled", false);
-            $("#userDetailsMessage").text(poruka);
+            $("#userDetailsMessage").text(poruka).attr("data-status", "success");
             $("#userDetails").prop("hidden", false);
         }, function (message) {
-            if (broj === KorisniciController.brojZahtjeva && id === KorisniciController.odabraniId) $("#newUserMessage").text(message);
+            if (broj === KorisniciController.brojZahtjeva && id === KorisniciController.odabraniId) $("#newUserMessage").text(message).attr("data-status", "error");
         });
     },
 
@@ -137,7 +137,7 @@ const KorisniciController = {
         const id = KorisniciController.odabraniId;
         if (id === null) return;
         $("#userDetails :input, #usersTableBody button").prop("disabled", true);
-        $("#userDetailsMessage").text("Čuvanje izmjene...");
+        $("#userDetailsMessage").text("Čuvanje izmjene...").attr("data-status", "info");
         // Šaljemo samo e-mail ili lozinku; uloga i profil ostaju nepromijenjeni.
         KorisnikService.update(id, podaci, function () {
             const user = Auth.getUser();
@@ -152,7 +152,7 @@ const KorisniciController = {
             KorisniciController.ucitaj(poruka);
             KorisniciController.pregled(id, poruka);
         }, function (message) {
-            $("#userDetailsMessage").text(message);
+            $("#userDetailsMessage").text(message).attr("data-status", "error");
             $("#userDetails :input, #usersTableBody button").prop("disabled", false);
         });
     },
@@ -166,7 +166,7 @@ const KorisniciController = {
             $("#userDetails").prop("hidden", true);
             KorisniciController.ucitaj("Korisnički račun je obrisan.");
         }, function (message) {
-            $("#userDetailsMessage").text(message);
+            $("#userDetailsMessage").text(message).attr("data-status", "error");
             $("#userDetails :input, #usersTableBody button").prop("disabled", false);
         });
     }

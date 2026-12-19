@@ -21,7 +21,7 @@
     <div class="field"><label for="detailPhone">Telefon</label><input id="detailPhone" readonly></div>
     <div class="field" style="grid-column:1/-1"><label for="detailDescription">Opis</label><textarea id="detailDescription" readonly></textarea></div>
   </div>
-  <p class="muted" id="userProfileNote"></p>
+  <p class="muted" id="userProfileNote" data-status="info"></p>
   <form id="userEmailForm" class="form-grid" style="margin-top:18px">
     <div class="field"><label for="editUserEmail">E-mail adresa</label><input id="editUserEmail" type="email" maxlength="100" required></div>
     <div class="form-actions" style="align-self:end"><button type="submit" class="button secondary">Sačuvaj e-mail</button></div>
@@ -31,7 +31,7 @@
     <div class="field"><label for="resetUserConfirm">Potvrda lozinke</label><input id="resetUserConfirm" type="password" minlength="8" required autocomplete="new-password"></div>
     <div class="form-actions"><button type="submit" class="button secondary">Resetuj lozinku</button></div>
   </form>
-  <p id="ownPasswordNote" class="muted" hidden>Vlastitu lozinku promijenite na stranici <a href="#promjena-lozinke">Promjena lozinke</a>.</p>
+  <p id="ownPasswordNote" class="muted" data-status="info" hidden>Vlastitu lozinku promijenite na stranici <a href="#promjena-lozinke">Promjena lozinke</a>.</p>
   <div class="form-actions" style="margin-top:15px"><button id="deleteUser" class="button button-danger" type="button">Obriši korisnički račun</button><button id="closeUserDetails" type="button" class="button secondary">Zatvori pregled</button></div>
   <p id="userDetailsMessage" class="muted" aria-live="polite"></p>
 </div>

@@ -18,7 +18,7 @@ const MojProfilController = {
         $("#profileForm :input").prop("disabled", true);
         $("#firstName, #lastName, #profilePhone, #description").val("");
         $("#profileCity").html('<option value="">Odaberite grad</option>');
-        $("#profileMessage").text("Učitavanje profila...");
+        $("#profileMessage").text("Učitavanje profila...").attr("data-status", "info");
 
         // Prvo učitavamo gradove. U option.value spremamo ID grada, dok se korisniku prikazuje naziv.
         // Tako prilikom spremanja profila šaljemo grad_id, a ne proizvoljno uneseni naziv ili koordinate.
@@ -41,16 +41,16 @@ const MojProfilController = {
                 // GET /moj-profil vraća 404 ako prijavljeni majstor još nije kreirao svoj profil.
                 // To nije prepreka za unos: ostavljamo praznu formu i omogućavamo kreiranje prvog profila.
                 if (xhr.status === 404) {
-                    $("#profileMessage").text("Još nemate profil. Unesite svoje podatke i sačuvajte ih.");
+                    $("#profileMessage").text("Još nemate profil. Unesite svoje podatke i sačuvajte ih.").attr("data-status", "warning");
                     $("#profileForm :input").prop("disabled", false);
                 } else {
                     // Kod ostalih grešaka ne prikazujemo stare podatke i ne omogućavamo čuvanje nepoznatog stanja.
-                    $("#profileMessage").text(message);
+                    $("#profileMessage").text(message).attr("data-status", "error");
                 }
             });
         }, function (message) {
             // Ako nije moguće učitati gradove, ostavljamo formu onemogućenom i prikazujemo poruku.
-            $("#profileMessage").text(message);
+            $("#profileMessage").text(message).attr("data-status", "error");
         });
     },
 
@@ -79,15 +79,15 @@ const MojProfilController = {
         // Ne šaljemo korisnik_id ni id majstora. PUT /moj-profil koristi identitet iz JWT-a
         // i na backendu odlučuje hoće li ažurirati postojeći profil ili kreirati prvi profil.
         $("#profileForm :input").prop("disabled", true);
-        $("#profileMessage").text("Čuvanje profila...");
+        $("#profileMessage").text("Čuvanje profila...").attr("data-status", "info");
         MajstorService.sacuvajMojProfil(podaci, function (profile) {
             // Uspješan odgovor sadrži sačuvane podatke. Njima ponovo popunjavamo formu.
             MojProfilController.popuniFormu(profile);
-            $("#profileMessage").text("Podaci profila su uspješno sačuvani.");
+            $("#profileMessage").text("Podaci profila su uspješno sačuvani.").attr("data-status", "success");
             $("#profileForm :input").prop("disabled", false);
         }, function (message) {
             // Backend provjerava podatke. Pri grešci zadržavamo unos da ga korisnik može ispraviti.
-            $("#profileMessage").text(message);
+            $("#profileMessage").text(message).attr("data-status", "error");
             $("#profileForm :input").prop("disabled", false);
         });
     }

@@ -25,7 +25,7 @@ const PretragaController = {
         PretragaController.otvorene = new Set();
         $("#city").html('<option value="">Svi gradovi</option>');
         $("#radius").val("").prop("disabled", true);
-        $("#searchCategoryTree").text("Učitavanje kategorija...");
+        $("#searchCategoryTree").text("Učitavanje kategorija...").attr("data-status", "info");
         $("#searchCriteria").text("").prop("hidden", true);
 
         // GET /gradovi. value opcije je ID grada koji šaljemo backendu, dok je naziv vidljiv korisniku.
@@ -49,7 +49,7 @@ const PretragaController = {
             }
             PretragaController.prikaziStablo();
         }, function (message) {
-            $("#searchCategoryTree").text(message);
+            $("#searchCategoryTree").text(message).attr("data-status", "error");
         });
 
         // Radijus ima smisla samo ako je izabran grad. Kada korisnik izabere "Svi gradovi", poništavamo radijus.
@@ -97,6 +97,7 @@ const PretragaController = {
 
     prikaziStablo: function () {
         // Ista postojeća funkcija crta stablo, ali joj sada predajemo kategorije iz backenda umjesto demo niza.
+        $("#searchCategoryTree").removeAttr("data-status");
         nacrtajStablo(document.getElementById("searchCategoryTree"), PretragaController.odabrane,
             true, false, PretragaController.kategorije, PretragaController.otvorene);
     },
@@ -127,7 +128,7 @@ const PretragaController = {
         $("#searchResultCount").text(response.count + " majstora");
 
         if (response.count === 0) {
-            results.append('<p class="muted">Nema majstora za odabrane kriterije.</p>');
+            results.append('<p data-status="info">Nema majstora za odabrane kriterije.</p>');
             return;
         }
 
@@ -168,6 +169,6 @@ const PretragaController = {
     },
 
     prikaziPoruku: function (message) {
-        $("#searchCriteria").text(message).prop("hidden", false);
+        $("#searchCriteria").text(message).attr("data-status", "error").prop("hidden", false);
     }
 };

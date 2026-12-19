@@ -51,7 +51,7 @@ const GradoviController = {
 
     ucitaj: function (poruka = "") {
         $("#citiesTableBody").empty();
-        $("#cityApiMessage").text("Učitavanje gradova...");
+        $("#cityApiMessage").text("Učitavanje gradova...").attr("data-status", "info");
         $("#addCity").prop("disabled", true);
         GradService.getAll(function (gradovi) {
             GradoviController.gradovi = gradovi;
@@ -67,9 +67,9 @@ const GradoviController = {
                 tbody.append(red.append(akcije));
             }
             $("#addCity").prop("disabled", false);
-            $("#cityApiMessage").text(poruka);
+            $("#cityApiMessage").text(poruka).attr("data-status", "success");
         }, function (message) {
-            $("#cityApiMessage").text(message);
+            $("#cityApiMessage").text(message).attr("data-status", "error");
         });
     },
 
@@ -88,7 +88,7 @@ const GradoviController = {
         const broj = GradoviController.requestNumber;
         const naziv = $("#newCityName").val().trim();
         $("#lookupCity").prop("disabled", true);
-        $("#cityApiMessage").text("Pronalaženje lokacije...");
+        $("#cityApiMessage").text("Pronalaženje lokacije...").attr("data-status", "info");
         // Nominatim se više ne poziva direktno iz preglednika, nego preko zaštićene REST rute.
         GradService.pronadji(naziv, function (grad) {
             if (broj !== GradoviController.requestNumber || location.hash !== "#gradovi") return;
@@ -103,18 +103,18 @@ const GradoviController = {
             $("#cityMap").attr("src", "https://www.openstreetmap.org/export/embed.html?bbox=" + encodeURIComponent(bbox) + "&layer=mapnik&marker=" + lat + "%2C" + lon);
             $("#cityCoordinates").prop("hidden", false);
             $("#saveCity, #lookupCity").prop("disabled", false);
-            $("#cityApiMessage").text("Pregledajte koordinate i lokaciju na mapi, zatim potvrdite dodavanje.");
+            $("#cityApiMessage").text("Pregledajte koordinate i lokaciju na mapi, zatim potvrdite dodavanje.").attr("data-status", "info");
         }, function (message) {
             if (broj !== GradoviController.requestNumber || location.hash !== "#gradovi") return;
             $("#lookupCity").prop("disabled", false);
-            $("#cityApiMessage").text(message);
+            $("#cityApiMessage").text(message).attr("data-status", "error");
         });
     },
 
     dodaj: function () {
         if (GradoviController.foundCity === null) return;
         GradoviController.blokiraj(true);
-        $("#cityApiMessage").text("Spremanje grada...");
+        $("#cityApiMessage").text("Spremanje grada...").attr("data-status", "info");
         GradService.add(GradoviController.foundCity, function () {
             GradoviController.blokiraj(false);
             GradoviController.ponistiPretragu();
@@ -123,7 +123,7 @@ const GradoviController = {
             GradoviController.ucitaj("Grad je uspješno dodan.");
         }, function (message) {
             GradoviController.blokiraj(false);
-            $("#cityApiMessage").text(message);
+            $("#cityApiMessage").text(message).attr("data-status", "error");
         });
     },
 
@@ -150,7 +150,7 @@ const GradoviController = {
             GradoviController.ucitaj("Naziv grada je uspješno promijenjen.");
         }, function (message) {
             GradoviController.blokiraj(false);
-            $("#cityApiMessage").text(message);
+            $("#cityApiMessage").text(message).attr("data-status", "error");
         });
     },
 
@@ -166,7 +166,7 @@ const GradoviController = {
             GradoviController.ucitaj("Grad je uspješno obrisan.");
         }, function (message) {
             GradoviController.blokiraj(false);
-            $("#cityApiMessage").text(message);
+            $("#cityApiMessage").text(message).attr("data-status", "error");
         });
     },
 

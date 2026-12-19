@@ -21,7 +21,7 @@ const MojiMajstorluciController = {
         MojiMajstorluciController.kategorije = [];
         MojiMajstorluciController.odabrane = [];
         MojiMajstorluciController.otvorene = new Set();
-        $("#myTradesTree").text("Učitavanje majstorluka...");
+        $("#myTradesTree").text("Učitavanje majstorluka...").attr("data-status", "info");
         $("#tradesMessage").text("");
         $("#saveTrades").prop("disabled", true);
 
@@ -43,13 +43,13 @@ const MojiMajstorluciController = {
             }, function (message, xhr) {
                 // Majstor koji nema profil još ne može čuvati veze u tabeli MAJSTOR_KATEGORIJE.
                 if (xhr.status === 404) {
-                    $("#myTradesTree").text("Prvo kreirajte svoj profil na stranici Moj profil.");
+                    $("#myTradesTree").text("Prvo kreirajte svoj profil na stranici Moj profil.").attr("data-status", "warning");
                 } else {
-                    $("#myTradesTree").text(message);
+                    $("#myTradesTree").text(message).attr("data-status", "error");
                 }
             });
         }, function (message) {
-            $("#myTradesTree").text(message);
+            $("#myTradesTree").text(message).attr("data-status", "error");
         });
     },
 
@@ -66,6 +66,7 @@ const MojiMajstorluciController = {
         // Parametri: HTML kontejner, niz odabranih ID-eva, true za checkboxe, false za admin dugmad,
         // niz svih kategorija i Set otvorenih grana. Zajednička funkcija nacrtajStablo() već je prilagođena u Fazi 5.
         // Pri označavanju mijenja upravo proslijeđeni niz odabrane, pa i odabiri u zatvorenim granama ostaju zapamćeni.
+        $("#myTradesTree").removeAttr("data-status");
         nacrtajStablo(document.getElementById("myTradesTree"), MojiMajstorluciController.odabrane,
             true, false, MojiMajstorluciController.kategorije, MojiMajstorluciController.otvorene);
     },
@@ -80,16 +81,16 @@ const MojiMajstorluciController = {
         // Dok traje čuvanje onemogućavamo dugme i elemente stabla. Tako korisnik neće mijenjati
         // odabir dok backend sprema trenutni izbor.
         $("#saveTrades, #myTradesTree :input").prop("disabled", true);
-        $("#tradesMessage").text("Čuvanje majstorluka...");
+        $("#tradesMessage").text("Čuvanje majstorluka...").attr("data-status", "info");
         MajstorService.sacuvajMojeMajstorluke(podaci, function (veze) {
             // Backend vraća konačni niz sačuvanih veza. Iz njega ponovo označavamo stablo.
             MojiMajstorluciController.ucitajOdabrane(veze);
             MojiMajstorluciController.prikaziStablo();
-            $("#tradesMessage").text("Majstorluci su uspješno sačuvani.");
+            $("#tradesMessage").text("Majstorluci su uspješno sačuvani.").attr("data-status", "success");
             $("#saveTrades").prop("disabled", false);
         }, function (message) {
             // Kod greške postojeći izbor ostaje u formi kako bi korisnik mogao ponoviti spremanje.
-            $("#tradesMessage").text(message);
+            $("#tradesMessage").text(message).attr("data-status", "error");
             $("#saveTrades, #myTradesTree :input").prop("disabled", false);
         });
     }

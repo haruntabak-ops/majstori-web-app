@@ -6,12 +6,12 @@ const ProfilMajstoraController = {
         // Pri ulasku skrivamo sadržaj prethodno prikazanog profila dok ne dobijemo novi iz baze.
         $("#publicProfileContent").prop("hidden", true);
         $("#publicProfileName").text("Profil majstora");
-        $("#publicProfileMessage").text("Učitavanje profila...").prop("hidden", false);
+        $("#publicProfileMessage").text("Učitavanje profila...").attr("data-status", "info").prop("hidden", false);
 
         // Ako je stranica otvorena direktno, a prethodno nije izabran majstor, nemamo ID za REST zahtjev.
         const id = ProfilMajstoraController.majstorId;
         if (id === null) {
-            $("#publicProfileMessage").text("Odaberite majstora na stranici za pretragu.");
+            $("#publicProfileMessage").text("Odaberite majstora na stranici za pretragu.").attr("data-status", "warning");
             return;
         }
 
@@ -22,7 +22,7 @@ const ProfilMajstoraController = {
                 ProfilMajstoraController.prikaziProfil(profile);
             }
         }, function (message) {
-            $("#publicProfileMessage").text(message);
+            $("#publicProfileMessage").text(message).attr("data-status", "error");
         });
     },
 

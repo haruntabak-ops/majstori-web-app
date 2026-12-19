@@ -33,6 +33,7 @@ const PrijavaController = {
 
         button.disabled = true;
         message.textContent = "Provjera podataka...";
+        message.dataset.status = "info";
 
         // Service šalje zahtjev preko RestClienta.
         AuthService.login(credentials, function (response) {
@@ -47,6 +48,7 @@ const PrijavaController = {
 
             if (!response || typeof response.token !== "string") {
                 message.textContent = "Backend nije vratio token.";
+                message.dataset.status = "error";
                 return;
             }
 
@@ -54,6 +56,7 @@ const PrijavaController = {
             const user = Auth.getUser();
             if (!user) {
                 message.textContent = "Dobiveni token nije ispravan.";
+                message.dataset.status = "error";
                 return;
             }
 
@@ -67,6 +70,7 @@ const PrijavaController = {
             button.disabled = false;
             document.getElementById("password").value = "";
             message.textContent = errorMessage;
+            message.dataset.status = "error";
         });
 
     }

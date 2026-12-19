@@ -33,18 +33,20 @@ const KategorijeController = {
 
     ucitaj: function (poruka = "") {
         const broj = ++KategorijeController.brojZahtjeva;
-        $("#adminCategoryTree").text("Učitavanje kategorija...");
-        $("#categoryMessage").text(poruka);
+        $("#adminCategoryTree").text("Učitavanje kategorija...").attr("data-status", "info");
+        $("#categoryMessage").text(poruka).attr("data-status", "success");
         $("#addCategory, #categoryForm :input").prop("disabled", true);
         KategorijaService.getAll(function (kategorije) {
             if (broj !== KategorijeController.brojZahtjeva) return;
             KategorijeController.kategorije = kategorije;
+            // Nakon učitavanja uklanjamo statusnu boju prije ponovnog crtanja stabla.
+            $("#adminCategoryTree").removeAttr("data-status");
             nacrtajStablo(document.getElementById("adminCategoryTree"), [], false, true,
                 kategorije, KategorijeController.otvorene);
             $("#addCategory, #categoryForm :input").prop("disabled", false);
         }, function (message) {
             if (broj !== KategorijeController.brojZahtjeva) return;
-            $("#adminCategoryTree").text(message);
+            $("#adminCategoryTree").text(message).attr("data-status", "error");
         });
     },
 
@@ -106,14 +108,14 @@ const KategorijeController = {
         const roditelj = $("#categoryParent").val();
         const podaci = {naziv: $("#categoryName").val().trim(), roditelj_id: roditelj === "null" ? null : Number(roditelj)};
         $("#categoryForm :input, #addCategory, #adminCategoryTree button").prop("disabled", true);
-        $("#categoryMessage").text("Čuvanje kategorije...");
+        $("#categoryMessage").text("Čuvanje kategorije...").attr("data-status", "info");
         function uspjeh() {
             $("#categoryEditor").prop("hidden", true);
             if (podaci.roditelj_id !== null) KategorijeController.otvorene.add(podaci.roditelj_id);
             KategorijeController.ucitaj(id === null ? "Kategorija je uspješno dodana." : "Kategorija je uspješno izmijenjena.");
         }
         function greska(message) {
-            $("#categoryMessage").text(message);
+            $("#categoryMessage").text(message).attr("data-status", "error");
             $("#categoryForm :input, #addCategory, #adminCategoryTree button").prop("disabled", false);
         }
         // Backend provjerava duplikate i cikluse, i kada se zahtjev pošalje izvan frontenda.
@@ -125,7 +127,7 @@ const KategorijeController = {
         const kategorija = KategorijeController.kategorije.find(k => Number(k.id) === id);
         if (!kategorija || id === 1) return;
         if (djecaKategorije(id, KategorijeController.kategorije).length > 0) {
-            $("#categoryMessage").text("Kategorija ima potkategorije. Prvo ih premjestite ili obrišite.");
+            $("#categoryMessage").text("Kategorija ima potkategorije. Prvo ih premjestite ili obrišite.").attr("data-status", "error");
             return;
         }
         if (!window.confirm("Obrisati kategoriju „" + kategorija.naziv + "“? Uklanjaju se i njene veze s majstorima.")) return;
@@ -135,7 +137,7 @@ const KategorijeController = {
             KategorijeController.otvorene.delete(id);
             KategorijeController.ucitaj("Kategorija je uspješno obrisana.");
         }, function (message) {
-            $("#categoryMessage").text(message);
+            $("#categoryMessage").text(message).attr("data-status", "error");
             $("#adminCategoryTree button, #addCategory, #categoryForm :input").prop("disabled", false);
         });
     }

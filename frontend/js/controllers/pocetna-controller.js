@@ -14,7 +14,7 @@ const PocetnaController = {
             $("#statCities").text(stats.gradovi);
         }, function (message) {
             // Ako zahtjev ne uspije, RestClient pripremi poruku greške. Prikazujemo je umjesto probnih brojeva.
-            $("#statMessage").text(message).prop("hidden", false);
+            $("#statMessage").text(message).attr("data-status", "error").prop("hidden", false);
         });
     }
 };

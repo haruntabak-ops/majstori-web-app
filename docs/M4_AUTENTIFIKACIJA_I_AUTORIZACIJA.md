@@ -1,10 +1,10 @@
 # MajstoriWebApp — pregled REST ruta i autorizacije (Milestone 4)
 
-**Stanje:** nakon implementacije i provjera autentikacije (faza 1), autorizacije (faza 2) i privatnih ruta (faza 2B).
+**Stanje:** poslije Faze 7 – povezivanja javnog, majstorskog i administratorskog dijela s REST API-jem, uz M4 autentikaciju, autorizaciju i logiranje.
 
-**Namjena dokumenta:** pregled povezanosti frontend funkcionalnosti s implementiranim REST API-jem, prava pristupa po ulogama i smjernice za narednu fazu povezivanja frontenda s backendom.
+**Namjena dokumenta:** pregled povezanosti frontend funkcionalnosti s implementiranim REST API-jem, prava pristupa po ulogama i pregled stvarnih frontend poziva.
 
-Dokument dopunjava postojeći plan `FRONTEND_API_PLAN.md`: taj dokument opisuje prvobitno planirane rute, dok ovaj prikazuje stanje nakon implementacije navedenih M4 faza. Poslovna pravila ostaju ista.
+Dokument dopunjava postojeći plan `FRONTEND_API_PLAN.md`: taj dokument opisuje prvobitno planirane rute, dok ovaj prikazuje aktuelno implementirano stanje M4. U završnoj dokumentaciji treba uskladiti raniji plan i registar poslovnih pravila s dogovorenim M4 proširenjima administracije.
 
 ## 1. Korisnici i pravila pristupa
 
@@ -12,7 +12,7 @@ Aplikacija razlikuje tri korisnička konteksta:
 
 - **Anonimni korisnik (posjetilac)** — koristi javni dio aplikacije za pretragu i pregled majstora. Može se prijaviti na postojeći račun.
 - **Majstor (`majstor`)** — nakon prijave kreira i uređuje vlastiti profil, bira vlastite majstorluke i mijenja lozinku.
-- **Administrator (`admin`)** — kreira korisničke račune, pregleda podatke korisnika, upravlja stablom kategorija i dodaje provjerene gradove.
+- **Administrator (`admin`)** — kreira, pregleda i upravlja računima (e-mail, reset lozinke i brisanje), upravlja stablom kategorija i gradovima te mijenja vlastitu lozinku.
 
 Javna samostalna registracija nije predviđena (P001, P002). Korisnički račun kreira administrator, a profil naknadno kreira majstor. Administrator nema vlastiti majstorski profil.
 
@@ -23,7 +23,7 @@ Pristup se kontroliše na backendu pomoću JWT-a i middlewarea, po uzoru na Camp
 | Mehanizam | Zaduženje |
 |---|---|
 | `AuthService` | Provjerava podatke za prijavu preko postojećeg servisa korisnika i izdaje JWT token. |
-| `AuthMiddleware` | Provjerava token, potpis i istek. Nakon uspješne provjere postavlja podatke korisnika preko `Flight::set('user', ...)`. |
+| `AuthMiddleware` | Provjerava token, potpis, istek, postojanje računa i važeću ulogu. Nakon uspješne provjere postavlja podatke korisnika preko `Flight::set('user', ...)`. |
 | `RoleMiddleware` | Provjerava da li je uloga korisnika iz provjerenog tokena među dozvoljenim ulogama. |
 | `Roles` | Definiše dozvoljene uloge, uključujući `Roles::ADMIN` i `Roles::MAJSTOR`. |
 
@@ -41,12 +41,12 @@ Prvo se provjerava autentikacija (ko je korisnik), a zatim autorizacija (ima li 
 
 | Frontend stranica | Funkcionalnost | REST ruta | Status |
 |---|---|---|---|
-| `pocetna.html` | Statistika broja majstora, kategorija i gradova | `GET /statistika` | 🟢 Postoji |
-| `pretraga.html` | Učitavanje stabla kategorija | `GET /kategorije` | 🟢 Postoji |
-| `pretraga.html` | Učitavanje liste gradova | `GET /gradovi` | 🟢 Postoji |
-| `pretraga.html` | Pretraga po kategorijama, gradu i radijusu | `GET /majstori` | 🟢 Postoji |
-| `profil-majstora.html` | Pregled odabranog profila s pripadajućim majstorlucima | `GET /majstori/{id}` | 🟢 Postoji |
-| `prijava.html` | Prijava na postojeći korisnički račun | `POST /prijava` | 🟢 Postoji |
+| `pocetna.html` | Statistika broja majstora, kategorija i gradova | `GET /statistika` | 🟢 Povezano |
+| `pretraga.html` | Učitavanje stabla kategorija | `GET /kategorije` | 🟢 Povezano |
+| `pretraga.html` | Učitavanje liste gradova | `GET /gradovi` | 🟢 Povezano |
+| `pretraga.html` | Pretraga po kategorijama, gradu i radijusu | `GET /majstori` | 🟢 Povezano |
+| `profil-majstora.html` | Pregled odabranog profila s pripadajućim majstorlucima | `GET /majstori/{id}` | 🟢 Povezano |
+| `prijava.html` | Prijava na postojeći korisnički račun | `POST /prijava` | 🟢 Povezano |
 
 Za ove rute nije potreban JWT token. Javne GET rute dostupne su i prijavljenim korisnicima kada su im potrebne za njihove funkcionalnosti.
 
@@ -71,13 +71,13 @@ Odgovor sadrži `majstori` (niz rezultata) i `count` (broj rezultata). Klik na r
 
 | Frontend stranica | Funkcionalnost | REST ruta | Status |
 |---|---|---|---|
-| `moj-profil.html` | Učitavanje vlastitog profila | `GET /moj-profil` | 🟢 Postoji |
-| `moj-profil.html` | Prvo kreiranje ili kasnije ažuriranje vlastitog profila | `PUT /moj-profil` | 🟢 Postoji |
-| `moj-profil.html` | Učitavanje gradova za izbor u profilu | `GET /gradovi` | 🟢 Postoji |
-| `moji-majstorluci.html` | Prikaz stabla kategorija | `GET /kategorije` | 🟢 Postoji |
-| `moji-majstorluci.html` | Učitavanje vlastitih direktnih odabira | `GET /moji-majstorluci` | 🟢 Postoji |
-| `moji-majstorluci.html` | Spremanje kompletnog izbora kategorija | `PUT /moji-majstorluci` | 🟢 Postoji |
-| `promjena-lozinke.html` | Promjena vlastite lozinke | `PUT /promjena-lozinke` | 🟢 Postoji |
+| `moj-profil.html` | Učitavanje vlastitog profila | `GET /moj-profil` | 🟢 Povezano |
+| `moj-profil.html` | Prvo kreiranje ili kasnije ažuriranje vlastitog profila | `PUT /moj-profil` | 🟢 Povezano |
+| `moj-profil.html` | Učitavanje gradova za izbor u profilu | `GET /gradovi` | 🟢 Povezano |
+| `moji-majstorluci.html` | Prikaz stabla kategorija | `GET /kategorije` | 🟢 Povezano |
+| `moji-majstorluci.html` | Učitavanje vlastitih direktnih odabira | `GET /moji-majstorluci` | 🟢 Povezano |
+| `moji-majstorluci.html` | Spremanje kompletnog izbora kategorija | `PUT /moji-majstorluci` | 🟢 Povezano |
+| `promjena-lozinke.html` | Promjena vlastite lozinke | `PUT /promjena-lozinke` | 🟢 Povezano |
 | `odjava.html` | Odjava i povratak na javni dio | Uklanjanje JWT-a na frontendu | ⚪ Ne treba REST ruta |
 
 Rute `/moj-profil` i `/moji-majstorluci` zaštićene su i autentikacijom i autorizacijom za ulogu `majstor`.
@@ -100,7 +100,7 @@ Primjer toka prvog kreiranja profila:
 3. `GET /moj-profil` vraća 404 ako njegov profil još nije kreiran; frontend prikazuje praznu formu za prvi unos.
 4. Majstor bira postojeći grad, unosi obavezne podatke i šalje `PUT /moj-profil`.
 5. Servis kreira profil ako ne postoji ili ažurira postojeći profil.
-6. Majstor zatim može koristiti stranicu svojih majstorluka. Ako profil još ne postoji, privatne rute za majstorluke vraćaju 404; frontend ga treba uputiti na kreiranje profila.
+6. Majstor zatim može koristiti stranicu svojih majstorluka. Ako profil još ne postoji, privatne rute za majstorluke vraćaju 404; frontend ga upućuje na kreiranje profila.
 
 Spremanje profila koristi polja `ime`, `prezime`, `telefon`, `opis` i `grad_id`.
 
@@ -118,7 +118,7 @@ Frontend učitava sve kategorije i postojeće direktne odabire, zatim crta stabl
 
 ### Promjena lozinke (P006)
 
-Ruta `PUT /promjena-lozinke` zahtijeva ispravan JWT i služi za promjenu vlastite lozinke prijavljenog korisnika (majstor ili admin). Frontend trenutno predviđa ovu stranicu za majstora.
+Ruta `PUT /promjena-lozinke` zahtijeva ispravan JWT i služi za promjenu vlastite lozinke prijavljenog korisnika (majstor ili admin). Ista frontend stranica dostupna je majstoru i administratoru.
 
 Tijelo zahtjeva sadrži `stara_lozinka`, `nova_lozinka` i `potvrda_lozinke`. Backend provjerava staru lozinku, podudaranje nove lozinke i potvrde te ispravnost nove lozinke. Sprema se samo novi hash, ne obična lozinka.
 
@@ -126,16 +126,22 @@ Tijelo zahtjeva sadrži `stara_lozinka`, `nova_lozinka` i `potvrda_lozinke`. Bac
 
 | Frontend stranica | Funkcionalnost | REST ruta | Status |
 |---|---|---|---|
-| `korisnici.html` | Lista korisnika i pripadajućih profila (ako postoje) | `GET /admin/korisnici` | 🟢 Postoji |
-| `korisnici.html` | Pregled detalja korisnika | `GET /admin/korisnici/{id}` | 🟢 Postoji |
-| `korisnici.html` | Kreiranje korisničkog računa | `POST /admin/korisnici` | 🟢 Postoji |
-| `kategorije.html` | Prikaz stabla kategorija | `GET /kategorije` | 🟢 Postoji |
-| `kategorije.html` | Dodavanje kategorije | `POST /admin/kategorije` | 🟢 Postoji |
-| `kategorije.html` | Preimenovanje ili premještanje kategorije | `PUT /admin/kategorije/{id}` | 🟢 Postoji |
-| `kategorije.html` | Brisanje kategorije-lista | `DELETE /admin/kategorije/{id}` | 🟢 Postoji |
-| `gradovi.html` | Lista gradova i koordinata | `GET /gradovi` | 🟢 Postoji |
-| `gradovi.html` | Pronalaženje lokacije preko Nominatima | `GET /lokacije/pretraga?naziv=...` | 🟢 Postoji |
-| `gradovi.html` | Spremanje grada nakon potvrde lokacije | `POST /admin/gradovi` | 🟢 Postoji |
+| `korisnici.html` | Lista korisnika i pripadajućih profila (ako postoje) | `GET /admin/korisnici` | 🟢 Povezano |
+| `korisnici.html` | Pregled detalja korisnika | `GET /admin/korisnici/{id}` | 🟢 Povezano |
+| `korisnici.html` | Kreiranje korisničkog računa | `POST /admin/korisnici` | 🟢 Povezano |
+| `korisnici.html` | Promjena e-mail adrese | `PUT /admin/korisnici/{id}` | 🟢 Povezano |
+| `korisnici.html` | Resetovanje lozinke na zahtjev korisnika | `PUT /admin/korisnici/{id}` | 🟢 Povezano |
+| `korisnici.html` | Brisanje korisničkog računa | `DELETE /admin/korisnici/{id}` | 🟢 Povezano |
+| `kategorije.html` | Prikaz stabla kategorija | `GET /kategorije` | 🟢 Povezano |
+| `kategorije.html` | Dodavanje kategorije | `POST /admin/kategorije` | 🟢 Povezano |
+| `kategorije.html` | Preimenovanje ili premještanje kategorije | `PUT /admin/kategorije/{id}` | 🟢 Povezano |
+| `kategorije.html` | Brisanje kategorije-lista | `DELETE /admin/kategorije/{id}` | 🟢 Povezano |
+| `gradovi.html` | Lista gradova i koordinata | `GET /gradovi` | 🟢 Povezano |
+| `gradovi.html` | Pronalaženje lokacije preko Nominatima | `GET /lokacije/pretraga?naziv=...` | 🟢 Povezano |
+| `gradovi.html` | Spremanje grada nakon potvrde lokacije | `POST /admin/gradovi` | 🟢 Povezano |
+| `gradovi.html` | Izmjena isključivo naziva grada | `PUT /admin/gradovi/{id}` | 🟢 Povezano |
+| `gradovi.html` | Brisanje nekorištenog grada | `DELETE /admin/gradovi/{id}` | 🟢 Povezano |
+| `promjena-lozinke.html` | Promjena vlastite lozinke administratora | `PUT /promjena-lozinke` | 🟢 Povezano |
 | `odjava.html` | Odjava i povratak na javni dio | Uklanjanje JWT-a na frontendu | ⚪ Ne treba REST ruta |
 
 Sve rute s prefiksom `/admin/` i ruta `/lokacije/pretraga` zahtijevaju JWT i ulogu `admin`. Javne rute za čitanje kategorija i gradova se ponovo koriste, bez dupliciranja.
@@ -144,7 +150,11 @@ Sve rute s prefiksom `/admin/` i ruta `/lokacije/pretraga` zahtijevaju JWT i ulo
 
 Administrator kreira račun slanjem polja `email`, `lozinka` i `uloga`. Backend validira jedinstvenost e-mail adrese i sprema hash lozinke. Lista i detalji korisnika ne vraćaju hash; polje `profil` može biti `null` ako nema pripadajućeg profila majstora.
 
-Administratorski frontend omogućava kreiranje računa i pregled podataka. Ne nudi uređivanje podataka profila ni odabranih majstorluka pojedinačnog majstora.
+Administratorski frontend omogućava kreiranje, pregled i brisanje računa te promjenu e-maila ili resetovanje lozinke na zahtjev korisnika. Obje izmjene koriste postojeći PUT endpoint; šalje se samo polje koje se mijenja, npr. `{"email":"novi@primjer.ba"}` ili `{"lozinka":"Primjer123"}`. Backend zadržava mogućnost izmjene uloge kroz isti endpoint (M3/M4 CRUD), ali administratorska stranica ne nudi promjenu uloge postojećeg računa.
+
+E-mail ostaje jedinstven (validacija i UNIQUE ograničenje u bazi). Administrator ne smije obrisati vlastiti račun, a vlastitu lozinku mijenja preko zajedničke stranice za promjenu lozinke, uz staru lozinku. Brisanje drugog računa uklanja i povezani profil i njegove veze s kategorijama preko ON DELETE CASCADE. Frontend ne nudi uređivanje tuđih profila ni njihovih majstorluka.
+
+Namjenski zapisi u `info.log` označeni su s `*** INFO`: kreiranje računa (REGISTER), promjena polja računa (USER UPDATED), brisanje računa (USER DELETED) i promjena vlastite lozinke (PASSWORD CHANGED). Sadrže ID korisnika, ID administratora kad je primjenjivo i nazive izmijenjenih polja, nikada lozinku, hash ni JWT. Standardni zapis rute ostaje zaseban red; na isti način bilježi se status administriranja kategorija i gradova.
 
 ### Kategorije (P007, P008, V001, V002, A001)
 
@@ -159,7 +169,7 @@ Administrator može dodavati kategorije, preimenovati ih, premještati unutar st
 5. Nakon administratorove potvrde, frontend šalje naziv i koordinate preko `POST /admin/gradovi`.
 6. Grad postaje dostupan za pretragu i izbor pri uređivanju profila.
 
-Administratorski frontend ne nudi izmjenu ili brisanje postojećih gradova. To je dogovoreno poslovno pravilo radi očuvanja povezanih profila i rezultata pretrage.
+Dogovorena M4 dorada pravila P010: administrator može ispraviti samo naziv postojećeg grada, uključujući grad koji je već u upotrebi; ID i koordinate ostaju isti. `PUT /admin/gradovi/{id}` prima `{"naziv":"Novi naziv"}` i odbija slanje koordinata (400). Naziv se provjerava radi duplikata. `DELETE /admin/gradovi/{id}` dozvoljen je samo ako nijedan profil majstora ne koristi grad (409 u suprotnom). Ne ponavlja se geokodiranje pri preimenovanju.
 
 ## 5. Zajedničke autentikacijske funkcionalnosti
 
@@ -172,13 +182,13 @@ Administratorski frontend ne nudi izmjenu ili brisanje postojećih gradova. To j
 
 Uspješna prijava vraća objekt `user` (ID, e-mail i uloga, bez hasha) i `token`. JWT koristi HS256 i podešeno trajanje (podrazumijevano 24 sata). Tajni ključ ostaje u lokalnoj konfiguraciji, a ne u repozitoriju.
 
-Frontend za zaštićene zahtjeve treba slati zaglavlje:
+RestClient na frontendu za zaštićene zahtjeve šalje zaglavlje:
 
 ```http
 Authorization: Bearer <JWT_TOKEN>
 ```
 
-JWT je stateless. Odjava uklanja sačuvani token na strani klijenta kao u pokaznom primjeru profesorice (Week 11, `frontend/js/auth.js`), pa posebna ruta `POST /odjava` nije potrebna. To ne poništava već izdati token na serveru: njegova kopija može važiti do isteka. Promjena uloge ili brisanje računa također ne opoziva automatski ranije izdati JWT.
+JWT je stateless. Odjava uklanja sačuvani token na strani klijenta kao u pokaznom primjeru profesorice (Week 11, `frontend/js/auth.js`), pa posebna ruta `POST /odjava` nije potrebna. To ne poništava već izdati token na serveru: njegova kopija može važiti do isteka. Nakon dodavanja brisanja računa u GUI, AuthMiddleware dodatno provjerava da račun postoji i da uloga odgovara tokenu. Brisanje računa ili promjena uloge zato odbija stare tokene (401). Promjena lozinke, uključujući administratorski reset, sama po sebi ne opoziva već izdati JWT; on može važiti do isteka. Nema evidencije sesija niti liste opozvanih tokena.
 
 ## 6. Matrica pristupa REST rutama
 
@@ -199,10 +209,10 @@ Matrica prikazuje **REST pristup**, ne nužno stavke vidljive u meniju. Javne ru
 | 200 | Uspješna obrada zahtjeva. |
 | 201 | Uspješno kreiran zapis (npr. korisnik, kategorija ili grad putem POST). |
 | 400 | Neispravni podaci ili kriteriji; prikazati poruku backenda. |
-| 401 | Neuspješna prijava ili, na zaštićenoj ruti, nedostajući/neispravan/istekao token. |
+| 401 | Neuspješna prijava ili, na zaštićenoj ruti, nedostajući/neispravan/istekao token ili račun više ne postoji odnosno promijenjena mu je uloga. |
 | 403 | Korisnik je autentikovan, ali nema potrebnu ulogu. |
 | 404 | Traženi resurs ne postoji (poseban očekivani slučaj: prvi unos profila). |
-| 409 | Konflikt s postojećim stanjem, npr. pokušaj izmjene ili brisanja grada koji je u upotrebi. |
+| 409 | Konflikt s postojećim stanjem, npr. pokušaj brisanja grada koji je u upotrebi. |
 | 500 | Neočekivana greška servera. |
 | 503 | Vanjski servis trenutno nije dostupan ili poziv prema njemu nije uspio. |
 
@@ -227,10 +237,6 @@ Sljedeće postojeće rute dopunjuju API za čitanje pojedinih resursa i opće CR
 
 | REST ruta | Namjena |
 |---|---|
-| `PUT /admin/korisnici/{id}` 🟠 \* | Izmjena korisničkog računa. |
-| `DELETE /admin/korisnici/{id}` 🟠 \* | Brisanje računa i povezanih podataka prema pravilima baze. |
-| `PUT /admin/gradovi/{id}` 🟠 \* | Izmjena grada koji se ne koristi u profilima. |
-| `DELETE /admin/gradovi/{id}` 🟠 \* | Brisanje grada koji se ne koristi u profilima. |
 | `GET /admin/majstori` 🟠 \* | Administratorski dohvat svih profila. |
 | `POST /admin/majstori` 🟠 \* | Kreiranje profila postojećeg majstorskog računa. |
 | `PUT /admin/majstori/{id}` 🟠 \* | Izmjena profila. |
@@ -246,7 +252,7 @@ Sljedeće postojeće rute dopunjuju API za čitanje pojedinih resursa i opće CR
 
 Sa poslovnog aspekta, administrator ne treba uređivati profil pojedinačnog majstora niti određivati koje usluge majstor pruža. Majstor sam poznaje svoje podatke, stručnost i usluge koje nudi, te je odgovoran za sadržaj vlastitog profila i izbor svojih majstorluka (P003, P004). Uređivanje tih podataka umjesto majstora nije uloga administratora. Pregled podataka koji su administratoru potrebni već je omogućen stranicom korisničkih računa.
 
-Stoga označene rute neće biti povezane s administratorskim korisničkim interfejsom, ali ostaju dostupne kroz REST API uz obaveznu administratorsku autentikaciju i autorizaciju. Tehnički ih je moguće pozvati kroz Swagger ili drugi HTTP klijent s važećim administratorskim JWT tokenom.
+Stoga označene rute nisu povezane s administratorskim korisničkim interfejsom, ali ostaju dostupne kroz REST API uz obaveznu administratorsku autentikaciju i autorizaciju. Tehnički ih je moguće pozvati kroz Swagger ili drugi HTTP klijent s važećim administratorskim JWT tokenom.
 
 Neovisno o akademskim zahtjevima M3 i M4, ove rute trebalo bi ukloniti iz REST API-ja kako bi on izlagao samo operacije koje su potrebne i opravdane definisanim poslovnim pravilima aplikacije MajstoriWebApp.
 

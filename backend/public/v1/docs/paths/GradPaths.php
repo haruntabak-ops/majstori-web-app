@@ -113,15 +113,12 @@ class GradPaths
         path: '/admin/gradovi/{id}',
         security: [['bearerAuth' => []]],
         tags: ['gradovi'],
-        summary: 'Izmjena grada',
-        description: "**Svrha:** Mijenja naziv i/ili koordinate postojećeg grada.\n\n" .
-            "**Ulaz:** ID grada u URL-u i JSON samo s poljima koja želimo promijeniti. Preostale vrijednosti " .
-            "ostaju sačuvane.\n\n" .
-            "**Pravila:** Ako grad koristi barem jedan profil majstora, promjena naziva ili koordinata nije " .
-            "dozvoljena (HTTP 409). Provjeravaju se naziv, jedinstvenost i raspon koordinata kao pri " .
-            "dodavanju.\n\n" .
-            "**Rezultat:** HTTP 200 i ažurirani grad; HTTP 404 ako ID ne postoji, HTTP 400 za neispravne " .
-            "podatke.\n\n" .
+        summary: 'Izmjena naziva grada',
+        description: "**Svrha:** Mijenja isključivo naziv postojećeg grada.\n\n" .
+            "**Ulaz:** ID grada u URL-u i JSON s nazivom. Koordinate se ne smiju slati.\n\n" .
+            "**Pravila:** Naziv mora biti jedinstven. Izmjena naziva ne mijenja ID ili koordinate, " .
+            "čak i ako grad koriste profili majstora.\n\n" .
+            "**Rezultat:** HTTP 200 i ažurirani grad; HTTP 404 ako ID ne postoji, HTTP 400 za neispravne podatke.\n\n" .
             "**Pristup:** Potreban je ispravan JWT i uloga admin.",
         parameters: [
             new OA\Parameter(
@@ -134,7 +131,7 @@ class GradPaths
             )
         ],
         requestBody: new OA\RequestBody(
-            description: "JSON samo s poljima koja se mijenjaju; ostala polja ostaju nepromijenjena.",
+            description: "JSON s nazivom grada; koordinate ostaju nepromijenjene.",
             required: true,
             content: new OA\JsonContent(ref: '#/components/schemas/GradUpdateInput')
         ),
@@ -162,11 +159,6 @@ class GradPaths
             new OA\Response(
                 response: 404,
                 description: 'Zapis nije pronađen',
-                content: new OA\JsonContent(ref: '#/components/schemas/Error')
-            ),
-            new OA\Response(
-                response: 409,
-                description: 'Sukob s poslovnim pravilima',
                 content: new OA\JsonContent(ref: '#/components/schemas/Error')
             )
         ]

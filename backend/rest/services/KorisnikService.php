@@ -306,13 +306,19 @@ class KorisnikService extends BaseService
      * BaseService provjerava postojanje i poziva DAO delete(). Prema našoj SQL šemi ON DELETE CASCADE, brisanjem računa
      * automatski se uklanjaju i njegov profil majstora i veze profila s kategorijama. Ovo nije brisanje samo profila.
      *
-     * Ulaz: $id – ID korisničkog računa za brisanje.
-     * Izlaz: Ne vraća podatke; nepostojeći račun izaziva grešku 404.
+     * Ulaz: $id – ID korisničkog računa za brisanje; $admin_id – ID administratora za zaštitu i log.
+     * Izlaz: Ne vraća podatke; nepostojeći račun izaziva 404, a brisanje vlastitog računa 400.
      */
-    public function delete($id)
+    public function delete($id, $admin_id = null)
     {
+        // Administrator ne može obrisati račun kojim je upravo prijavljen.
+        if ($admin_id !== null && (int) $id === (int) $admin_id) {
+            throw new ValidationException('Ne možete obrisati vlastiti korisnički račun.');
+        }
         // Osnovni servis provjerava postojanje, a DAO briše račun; FK obrađuje veze.
         parent::delete($id);
+        $admin_oznaka = $admin_id ?? '-';
+        Logger::info("USER DELETED admin_user=$admin_oznaka deleted user=$id", true);
     }
 
     /**

@@ -197,12 +197,12 @@ class KorisnikPaths
         tags: ['korisnici'],
         summary: 'Brisanje korisničkog računa',
         description: "**Svrha:** Briše korisnički račun.\n\n" .
-            "**Preduslov:** Račun s navedenim ID-jem mora postojati.\n\n" .
+            "**Preduslov:** Račun mora postojati i ne smije biti račun trenutno prijavljenog administratora.\n\n" .
             "**Posljedica:** Prema pravilima naše MySQL baze (ON DELETE CASCADE), uklanja se i njegov profil " .
             "majstora, ako postoji, te pripadajuće veze majstor–kategorija. To ne briše gradove ni same " .
             "kategorije.\n\n" .
             "**Oprez:** Za razliku od brisanja profila majstora, ovdje se uklanja i korisnički račun.\n\n" .
-            "**Rezultat:** HTTP 200 i poruka; HTTP 404 ako račun ne postoji.",
+            "**Rezultat:** HTTP 200 i poruka; HTTP 404 ako račun ne postoji; HTTP 400 za brisanje vlastitog računa.",
         parameters: [
             new OA\Parameter(
                 name: 'id',
@@ -228,6 +228,11 @@ class KorisnikPaths
                 response: 200,
                 description: 'Poruka o uspjehu',
                 content: new OA\JsonContent(ref: '#/components/schemas/Message')
+            ),
+            new OA\Response(
+                response: 400,
+                description: 'Nije dozvoljeno brisanje vlastitog računa',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
             ),
             new OA\Response(
                 response: 404,

@@ -11,7 +11,7 @@ use Firebase\JWT\ExpiredException;
  *
  * FlightPHP poziva before() prije izvršavanja zaštićene rute.
  * Nedostajući, neispravan ili istekao token daje HTTP 401.
- * Ako je token ispravan, njegovi podaci o korisniku postaju dostupni preko Flight::get('user').
+ * Ako je token ispravan i račun još postoji s istom ulogom, podaci računa postaju dostupni preko Flight::get('user').
  */
 class AuthMiddleware
 {
@@ -32,8 +32,18 @@ class AuthMiddleware
             throw new UnauthorizedException('Neispravan autentikacijski token.');
         }
 
-        // Tek nakon provjere potpisa i isteka prosljeđujemo identitet korisnika ruti.
-        Flight::set('user', (array) $decoded->user);
+        // Brisanje računa i izmjena uloge sada su dostupni administratoru.
+        // Zato provjeravamo da račun još postoji i da je uloga iz tokena i dalje važeća.
+        $user = (array) $decoded->user;
+        try {
+            $racun = Flight::korisnik_service()->get_by_id($user['id']);
+        } catch (NotFoundException $e) {
+            throw new UnauthorizedException('Korisnički račun više ne postoji.');
+        }
+        if ($racun['uloga'] !== $user['uloga']) {
+            throw new UnauthorizedException('Uloga korisnika je promijenjena. Prijavite se ponovo.');
+        }
+        Flight::set('user', $racun);
     }
 
     /** Čita token iz HTTP zaglavlja Authorization: Bearer <token>. */

@@ -1,134 +1,173 @@
-// JavaScript objekt za views/korisnici.html. U app.js registrujemo ovaj objekt uz naziv frontend stranice, tako da SPApp zna koji init() treba pozvati.
+// Controller za views/korisnici.html. SPApp poziva init() pri svakom ulasku.
 const KorisniciController = {
-    // Funkcija init() popunjava tabelu, omogućava probno dodavanje računa i pregled detalja korisnika. Poziva je app.js unutar onReady pri svakom ulasku
-    // u ovaj SPApp prikaz. Ne prima parametre niti vraća vrijednost.
+    odabraniId: null,
+    brojZahtjeva: 0,
+
     init: function () {
+        KorisniciController.brojZahtjeva++;
+        KorisniciController.odabraniId = null;
+        $("#newUserPanel, #userDetails").prop("hidden", true);
+        document.getElementById("newUserForm").reset();
+        document.getElementById("userResetForm").reset();
+        $("#newUserMessage, #userDetailsMessage").text("");
+        KorisniciController.ucitaj();
 
-        // SPApp pri prvom ulasku učita HTML i zadržava ga u DOM-u (HTML dokumentu u memoriji). OnReady poziva init() svaki put kada se vratimo na view.
-        // Svaki put pripremamo prikaz iz demo podataka. Ne učitavamo ponovo index.html.
-        // Na postojećim HTML elementima koristimo jQuery off("click").on("click", funkcija) za klik ili off("submit").on("submit", funkcija) za formu.
-        // off uklanja prethodne jQuery funkcije za taj događaj, a on registruje novu. Tako se nakon više ulazaka jedan klik ili submit ne obrađuje više puta.
-
-        // Tražimo tijelo tabele usersTableBody. map od svakog objekta korisnik pravi jedan HTML red (email, uloga, ime, grad i dugme Pregled), join("")
-        // spaja sve redove.
-        // Ternarni operator bira prikaz uloge i sivu klasu za admina; || "—" prikazuje crtu ako podatak nedostaje. data-user na dugmetu čuva ID računa.
-        const tbody = document.getElementById("usersTableBody");
-
-        if (tbody) {
-            tbody.innerHTML = demoKorisniciM1.map(korisnik => `
-        <tr>
-          <td>${korisnik.email}</td>
-          <td><span class="pill ${korisnik.uloga === "admin" ? "gray" : ""}">${korisnik.uloga === "admin" ? "Admin" : "Majstor"}</span></td>
-          <td>${korisnik.ime || "—"}</td>
-          <td>${korisnik.grad || "—"}</td>
-          <td><button class="button secondary small" data-user="${korisnik.id}">Pregled</button></td>
-        </tr>`).join("");
-        }
-
-        // Pronalazimo dugme Dodaj korisnika i skriveni panel forme. Klik mijenja hidden u suprotnu vrijednost, pa se panel prikazuje ili zatvara.
-        const addUser = document.getElementById("addUser");
-        const newUserPanel = document.getElementById("newUserPanel");
-
-        if (addUser && newUserPanel) {
-            $(addUser).off("click").on("click", () => {
-                newUserPanel.hidden = !newUserPanel.hidden;
-            });
-        }
-
-        // Dugme Odustani registruje click događaj koji sakriva panel. Ne kreira račun.
-        const cancelNewUser = document.getElementById("cancelNewUser");
-
-        if (cancelNewUser) {
-            $(cancelNewUser).off("click").on("click", () => {
-                newUserPanel.hidden = true;
-            });
-        }
-
-        // Pronalazimo formu za dodavanje računa. Kada se izvrši submit, arrow funkcija prima e (objekt događaja) i preventDefault sprečava uobičajeno slanje
-        // forme i ponovno učitavanje.
-        const newUserForm = document.getElementById("newUserForm");
-
-        // Zatvaramo prethodnu formu i pregled detalja; brišemo poruke i unos lozinke. Tabela je ponovo iscrtana iz zajedničkog demo niza.
-        newUserPanel.hidden = true;
-        newUserForm.reset();
-        document.getElementById("newUserMessage").textContent = "";
-        document.getElementById("userDetails").style.display = "none";
-        document.getElementById("userDetails").innerHTML = "";
-
-        if (newUserForm) {
-            $(newUserForm).off("submit").on("submit", e => {
-                e.preventDefault();
-
-                // Čitamo uneseni email bez rubnih razmaka i izabranu ulogu (admin/artisan). Uzimamo tbody korisničke tabele za provjeru i dodavanje.
-                const email = document.getElementById("newUserEmail").value.trim();
-                const role = document.getElementById("newUserRole").value;
-                const tbody = document.querySelector("#usersTable tbody");
-
-                // querySelectorAll nalazi prvu td ćeliju svakog reda. Spread [...] pretvara kolekciju u niz, a some provjerava ima li barem jedna ista email adresa
-                // (td je trenutna ćelija).
-                // Pretvaramo email i tekst ćelije u mala slova prije poređenja da bi se dva jednaka emaila prepoznala bez obzira na velika/mala slova. Ako račun
-                // postoji, prikazujemo poruku i prekidamo akciju.
-                if ([...tbody.querySelectorAll("tr td:first-child")].some(td => td.textContent.trim().toLowerCase() === email.toLowerCase())) {
-                    document.getElementById("newUserMessage").textContent = "Korisnik s ovim e-mailom već postoji na probnoj listi.";
-                    return;
-                }
-
-                // Ternarni operator pretvara tehnički naziv uloge u tekst koji će korisnik vidjeti: Admin ili Majstor.
-                const roleLabel = role === "admin" ? "Admin" : "Majstor";
-
-                // U niz dodajemo probni račun. Date.now() daje trenutno vrijeme u milisekundama pa se koristi za jednostavan demo ID; ne kreira se stvarni račun, a
-                // unesena lozinka se uopće ne obrađuje niti čuva.
-                demoKorisniciM1.push({ id: `demo-${Date.now()}`, email, uloga: role, ime: "", grad: "", telefon: "" });
-
-                // Kreiramo novi red i pripremamo HTML ćelije. cells[0] je prva ćelija; textContent upisuje email kao običan tekst. appendChild dodaje red na kraj
-                // tabele.
-                const row = document.createElement("tr");
-                row.innerHTML = `<td></td><td><span class="pill ${role === "admin" ? "gray" : ""}">${roleLabel}</span></td><td>—</td><td>—</td><td><span class="muted">Novi probni račun</span></td>`;
-                row.cells[0].textContent = email;
-                tbody.appendChild(row);
-
-                // Obavještavamo korisnika da je račun dodat samo probno. reset() vraća polja forme na početne vrijednosti.
-                document.getElementById("newUserMessage").textContent = `Probni račun ${email} (${roleLabel}) dodat je u tabelu. Nije sačuvan u bazi.`;
-                newUserForm.reset();
-            });
-        }
-
-        // Za svako postojeće dugme Pregled (button je trenutni element) registrujemo click događaj. Unutrašnja arrow funkcija prikazuje detalje upravo tog
-        // računa.
-        document.querySelectorAll("[data-user]").forEach(button => button.addEventListener("click", () => {
-            // Pronalazimo panel s detaljima i pomoću find tražimo objekt računa. item je trenutni objekt u nizu; upoređujemo njegov ID s vrijednošću data-user
-            // atributa kliknutog dugmeta.
-            // Ako panel ili račun ne postoji, prekidamo funkciju. find inače vraća prvi odgovarajući objekt ili undefined.
-            const box = document.getElementById("userDetails");
-            const korisnik = demoKorisniciM1.find(item => item.id === button.dataset.user);
-
-            if (!box || !korisnik) {
+        // off/on sprečava višestruko izvršavanje događaja nakon povratka na SPApp stranicu.
+        $("#addUser").off("click").on("click", function () {
+            $("#newUserPanel").prop("hidden", !$("#newUserPanel").prop("hidden"));
+        });
+        $("#cancelNewUser").off("click").on("click", function () {
+            document.getElementById("newUserForm").reset();
+            $("#newUserPanel").prop("hidden", true);
+        });
+        $("#newUserForm").off("submit").on("submit", function (e) {
+            e.preventDefault();
+            KorisniciController.dodaj();
+        });
+        $("#usersTableBody").off("click").on("click", "[data-user]", function () {
+            KorisniciController.pregled(Number(this.dataset.user));
+        });
+        $("#closeUserDetails").off("click").on("click", function () {
+            KorisniciController.odabraniId = null;
+            $("#userDetails").prop("hidden", true);
+            document.getElementById("userResetForm").reset();
+        });
+        $("#userEmailForm").off("submit").on("submit", function (e) {
+            e.preventDefault();
+            if (!window.confirm("Potvrđujete li promjenu e-maila na zahtjev korisnika?")) return;
+            KorisniciController.izmijeni({email: $("#editUserEmail").val().trim()}, "E-mail je uspješno promijenjen.");
+        });
+        $("#userResetForm").off("submit").on("submit", function (e) {
+            e.preventDefault();
+            const lozinka = $("#resetUserPassword").val();
+            if (lozinka !== $("#resetUserConfirm").val()) {
+                $("#userDetailsMessage").text("Nova lozinka i potvrda se ne podudaraju.");
                 return;
             }
+            if (!window.confirm("Potvrđujete li resetovanje lozinke na zahtjev korisnika?")) return;
+            KorisniciController.izmijeni({lozinka: lozinka}, "Lozinka je uspješno resetovana.");
+        });
+        $("#deleteUser").off("click").on("click", function () {
+            KorisniciController.obrisi();
+        });
+    },
 
-            // CSS display = "block" prikazuje prethodno skriveni panel. Ako je uloga artisan, tražimo profil s istim ID-em korisnika.
-            box.style.display = "block";
+    ucitaj: function (poruka = "") {
+        // GET /admin/korisnici već vraća povezane profile s nazivima gradova.
+        const broj = ++KorisniciController.brojZahtjeva;
+        $("#usersTableBody").empty();
+        $("#newUserMessage").text("Učitavanje korisnika...");
+        $("#addUser, #newUserForm :input").prop("disabled", true);
+        KorisnikService.getAll(function (korisnici) {
+            if (broj !== KorisniciController.brojZahtjeva) return;
+            KorisniciController.prikaziTabelu(korisnici);
+            $("#newUserMessage").text(poruka);
+            $("#addUser, #newUserForm :input").prop("disabled", false);
+        }, function (message) {
+            if (broj === KorisniciController.brojZahtjeva) $("#newUserMessage").text(message);
+        });
+    },
 
-            if (korisnik.uloga === "artisan") {
-                const majstor = demoMajstoriM1.find(item => item.id === korisnik.id);
+    prikaziTabelu: function (korisnici) {
+        const tbody = $("#usersTableBody").empty();
+        for (const korisnik of korisnici) {
+            const profil = korisnik.profil;
+            const red = $("<tr>");
+            // Podatke iz baze upisujemo kao tekst, a ne kao HTML.
+            red.append($("<td>").text(korisnik.email));
+            const uloga = $("<span>").addClass("pill").text(korisnik.uloga === "admin" ? "Admin" : "Majstor");
+            if (korisnik.uloga === "admin") uloga.addClass("gray");
+            red.append($("<td>").append(uloga));
+            red.append($("<td>").text(profil ? profil.ime + " " + profil.prezime : "—"));
+            red.append($("<td>").text(profil ? profil.grad_naziv : "—"));
+            red.append($("<td>").append($("<button>").attr({type: "button", "data-user": korisnik.id})
+                .addClass("button secondary small").text("Pregled")));
+            tbody.append(red);
+        }
+    },
 
-                // Upisujemo HTML forme za čitanje podataka. Ternarni izrazi prvo biraju podatke pronađenog profila, a ako profil ne postoji koriste podatke
-                // računa ili podrazumijevanu poruku. readonly sprečava uređivanje polja.
-                box.innerHTML = `<h3>Pregled korisnika: ${korisnik.email}</h3>
-        <div class="grid grid-2" style="margin-top:15px">
-          <div class="field"><label>Uloga</label><input value="Majstor" readonly></div>
-          <div class="field"><label>Ime i prezime</label><input value="${majstor ? majstor.ime : (korisnik.ime || "Nije uneseno")}" readonly></div>
-          <div class="field"><label>Grad</label><input value="${majstor ? majstor.grad : (korisnik.grad || "Nije uneseno")}" readonly></div>
-          <div class="field"><label>Telefon</label><input value="${majstor ? majstor.telefon : (korisnik.telefon || "Nije uneseno")}" readonly></div>
-          <div class="field" style="grid-column:1/-1"><label>Opis</label><textarea readonly>${majstor ? majstor.opis : "Profil još nije popunjen."}</textarea></div>
-        </div>
-        <p style="margin-top:12px;color:var(--muted);font-size:11px">Podaci profila su samo za čitanje. Majstorluci nisu prikazani ovdje.</p>`;
-            } else {
-                // Za admina prikazujemo samo ulogu, jer administrator nema profil majstora.
-                box.innerHTML = `<h3>Pregled korisnika: ${korisnik.email}</h3>
-        <div class="field" style="max-width:320px;margin-top:15px"><label>Uloga</label><input value="Admin" readonly></div>
-        <p style="margin-top:12px;color:var(--muted);font-size:11px">Administrator nema profil majstora.</p>`;
+    dodaj: function () {
+        const podaci = {email: $("#newUserEmail").val().trim(), lozinka: $("#newUserPassword").val(), uloga: $("#newUserRole").val()};
+        $("#newUserForm :input, #addUser").prop("disabled", true);
+        $("#newUserMessage").text("Kreiranje računa...");
+        KorisnikService.add(podaci, function () {
+            document.getElementById("newUserForm").reset();
+            $("#newUserPanel").prop("hidden", true);
+            KorisniciController.ucitaj("Korisnički račun je uspješno kreiran.");
+        }, function (message) {
+            $("#newUserMessage").text(message);
+            $("#newUserForm :input, #addUser").prop("disabled", false);
+        });
+    },
+
+    pregled: function (id, poruka = "") {
+        KorisniciController.odabraniId = id;
+        $("#userDetails").prop("hidden", true);
+        $("#userDetailsMessage").text("");
+        document.getElementById("userResetForm").reset();
+        // GET detalje dohvatamo po ID-u računa, a profil može biti null.
+        const broj = KorisniciController.brojZahtjeva;
+        KorisnikService.getById(id, function (korisnik) {
+            if (broj !== KorisniciController.brojZahtjeva || id !== KorisniciController.odabraniId) return;
+            const profil = korisnik.profil;
+            const user = Auth.getUser();
+            const vlastiti = user && Number(user.id) === id;
+            $("#userDetailsTitle").text("Pregled korisnika: " + korisnik.email);
+            $("#detailRole").val(korisnik.uloga === "admin" ? "Admin" : "Majstor");
+            $("#userProfileDetails").prop("hidden", !profil);
+            $("#detailName").val(profil ? profil.ime + " " + profil.prezime : "");
+            $("#detailCity").val(profil ? profil.grad_naziv : "");
+            $("#detailPhone").val(profil ? profil.telefon : "");
+            $("#detailDescription").val(profil ? profil.opis : "");
+            $("#userProfileNote").text(profil ? "Podaci profila služe samo za čitanje." :
+                (korisnik.uloga === "admin" ? "Administrator nema profil majstora." : "Profil još nije kreiran."));
+            $("#editUserEmail").val(korisnik.email);
+            $("#userResetForm").prop("hidden", vlastiti);
+            $("#ownPasswordNote").prop("hidden", !vlastiti);
+            $("#deleteUser").prop("hidden", vlastiti);
+            $("#userDetails :input").prop("disabled", false);
+            $("#userDetailsMessage").text(poruka);
+            $("#userDetails").prop("hidden", false);
+        }, function (message) {
+            if (broj === KorisniciController.brojZahtjeva && id === KorisniciController.odabraniId) $("#newUserMessage").text(message);
+        });
+    },
+
+    izmijeni: function (podaci, poruka) {
+        const id = KorisniciController.odabraniId;
+        if (id === null) return;
+        $("#userDetails :input, #usersTableBody button").prop("disabled", true);
+        $("#userDetailsMessage").text("Čuvanje izmjene...");
+        // Šaljemo samo e-mail ili lozinku; uloga i profil ostaju nepromijenjeni.
+        KorisnikService.update(id, podaci, function () {
+            const user = Auth.getUser();
+            if (podaci.email && user && Number(user.id) === id && podaci.email.toLowerCase() !== user.email.toLowerCase()) {
+                // Nakon izmjene vlastite adrese potrebna je nova prijava kako bi i JWT sadržavao novi e-mail.
+                Auth.clear();
+                alert("E-mail je promijenjen. Prijavite se ponovo s novim e-mailom.");
+                location.hash = "#prijava";
+                return;
             }
-        }));
+            document.getElementById("userResetForm").reset();
+            KorisniciController.ucitaj(poruka);
+            KorisniciController.pregled(id, poruka);
+        }, function (message) {
+            $("#userDetailsMessage").text(message);
+            $("#userDetails :input, #usersTableBody button").prop("disabled", false);
+        });
+    },
+
+    obrisi: function () {
+        const id = KorisniciController.odabraniId;
+        if (id === null || !window.confirm("Trajno obrisati račun? Briše se i njegov profil s odabranim majstorlucima, ako postoji.")) return;
+        $("#userDetails :input, #usersTableBody button").prop("disabled", true);
+        KorisnikService.delete(id, function () {
+            KorisniciController.odabraniId = null;
+            $("#userDetails").prop("hidden", true);
+            KorisniciController.ucitaj("Korisnički račun je obrisan.");
+        }, function (message) {
+            $("#userDetailsMessage").text(message);
+            $("#userDetails :input, #usersTableBody button").prop("disabled", false);
+        });
     }
 };

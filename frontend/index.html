@@ -44,11 +44,11 @@
         <a href="#korisnici" class="nav-link" data-page="korisnici"><span class="nav-icon">♧</span><span>Korisnici</span></a>
         <a href="#kategorije" class="nav-link" data-page="kategorije"><span class="nav-icon">☷</span><span>Kategorije</span></a>
         <a href="#gradovi" class="nav-link" data-page="gradovi"><span class="nav-icon">⌖</span><span>Gradovi</span></a>
+        <a href="#promjena-lozinke" class="nav-link" data-page="promjena-lozinke"><span class="nav-icon">▣</span><span>Promjena lozinke</span></a>
       </nav>
 
 <!-- Link za odjavu prikazuje se samo prijavljenim korisnicima. -->
       <div class="sidebar-bottom">
-        <div class="prototype-note"><span class="status-dot"></span><span>Dio podataka je još probni</span></div>
         <a href="#odjava" class="nav-link logout-link" data-page="odjava" hidden><span class="nav-icon">⇥</span><span>Odjava</span></a>
       </div>
     </aside>
@@ -124,8 +124,8 @@
   <script src="js/services/grad-service.js"></script>
   <script src="js/services/kategorija-service.js"></script>
   <script src="js/services/majstor-service.js"></script>
-<!-- Demonstracijski nizovi se učitavaju prije funkcija koje ih koriste; category-tree.js sadrži zajedničke funkcije za stablo kategorija. -->
-  <script src="js/demo-data.js"></script>
+<!-- Servis korisnika i zajedničke funkcije za stablo kategorija. -->
+  <script src="js/services/korisnik-service.js"></script>
   <script src="js/category-tree.js"></script>
 <!-- Svaki fajl controllers/ definiše JavaScript objekt i init() za jedan HTML view. Učitavamo ih prije app.js da objekti već postoje kada se registruju rute. -->
   <script src="js/controllers/pocetna-controller.js"></script>

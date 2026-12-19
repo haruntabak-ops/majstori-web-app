@@ -3,8 +3,7 @@
 // objekt kategorije.
 // Arrow funkcija k => k.roditelj_id === id vraća true samo kada je roditelj te kategorije upravo zadani ID. Npr. djecaKategorije(10) vraća kategorije
 // direktno ispod Električara.
-// Podrazumijevana vrijednost kategorijeM1 privremeno ostaje za administratorske stranice koje još nisu povezane.
-function djecaKategorije(id, kategorije = kategorijeM1) {
+function djecaKategorije(id, kategorije) {
     return kategorije.filter(function (k) {
         // null označava korijensku kategoriju; Number pretvara ID iz JSON odgovora u broj.
         if (id === null) {
@@ -18,19 +17,11 @@ function djecaKategorije(id, kategorije = kategorijeM1) {
 // stranice.
 // Parametri: kontejner je HTML element u koji crtamo stablo; odabrane je niz ID-eva označenih kategorija; saCheckboxima određuje ima li polja za
 // odabir; adminActions određuje ima li dugmadi za uređivanje/brisanje.
-// Primjer: nacrtajStablo(element, [], false, true) crta administratorsko stablo bez checkboxa, ali sa dugmadima za uređivanje.
-// Dodatni parametri kategorije i otvorene omogućavaju korištenje podataka iz baze. Ako ih ne proslijedimo,
-// demonstracijske stranice iz M1 i dalje mogu koristiti postojeće pozive s četiri parametra.
-function nacrtajStablo(kontejner, odabrane, saCheckboxima, adminActions, kategorije = kategorijeM1, otvorene = otvoreneKategorijeM1) {
+// Parametri kategorije i otvorene sadrže podatke iz baze i otvorene grane trenutnog controllera.
+function nacrtajStablo(kontejner, odabrane, saCheckboxima, adminActions, kategorije, otvorene) {
     // Ako HTML element ne postoji, return prekida funkciju da ne pokušamo postaviti njegov sadržaj.
     if (!kontejner) {
         return;
-    }
-
-    // Demo stranice još ne mijenjaju sačuvani demo izbor. slice() pravi kopiju niza.
-    // U javnoj pretrazi koristimo originalni niz iz Controllera i pamtimo promjene checkboxa.
-    if (arguments.length === 4) {
-        odabrane = odabrane.slice();
     }
 
     // Unutrašnja funkcija grana(k, nivo) prima objekt jedne kategorije i dubinu u stablu (korijen je 0), a vraća HTML tekst te kategorije i njenih

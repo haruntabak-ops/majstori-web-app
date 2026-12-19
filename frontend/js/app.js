@@ -28,7 +28,7 @@ if (!window.jQuery || typeof window.jQuery.spapp !== "function") {
         const allowedPages = {
             "anonymous": ["pocetna", "pretraga", "profil-majstora", "prijava"],
             "majstor": ["moj-profil", "moji-majstorluci", "promjena-lozinke", "odjava", "pocetna", "pretraga", "profil-majstora"],
-            "admin": ["korisnici", "kategorije", "gradovi", "odjava", "pocetna", "pretraga", "profil-majstora"]
+            "admin": ["korisnici", "kategorije", "gradovi", "promjena-lozinke", "odjava", "pocetna", "pretraga", "profil-majstora"]
         };
 
         // Mijenja meni i zaglavlje prema korisniku čiji se token nalazi u pregledniku.

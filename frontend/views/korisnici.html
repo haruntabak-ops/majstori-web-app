@@ -1,10 +1,37 @@
-<!-- Administratorski pregled računa. KorisniciController.init() popunjava tabelu i registruje događaje. Dugme addUser otvara panel. -->
-<div class="page-heading"><div><p class="eyebrow">Administracija</p><h2>Korisnički računi</h2><p>Pregled računa. Podaci iz profila majstora prikazuju se samo za čitanje.</p></div><button class="button" id="addUser">＋ Dodaj korisnika</button></div>
-<div class="notice">Probni podaci za M1. Kreiranje računa se trenutno demonstrira u pregledniku i još se ne čuva u bazi.</div>
-<!-- Skriveni panel s formom novog računa. type="email" provjerava osnovni format e-maila, type="password" skriva unos, minlength="6" traži minimalnu dužinu, required zahtijeva popunjavanje.
-     newUserRole bira demo ulogu, submit pokreće probno dodavanje, a cancelNewUser sakriva panel. Lozinka se trenutno ne koristi za stvarni račun. -->
-<div id="newUserPanel" class="card" hidden style="margin-bottom:18px"><h3>Dodavanje korisnika</h3><form id="newUserForm" class="form-grid" style="margin-top:14px"><div class="field"><label for="newUserEmail">E-mail</label><input id="newUserEmail" type="email" required placeholder="korisnik@primjer.ba"></div><div class="field"><label for="newUserPassword">Privremena lozinka</label><input id="newUserPassword" type="password" minlength="6" required></div><div class="field"><label for="newUserRole">Uloga</label><select id="newUserRole" required><option value="artisan">Majstor</option><option value="admin">Admin</option></select></div><div class="form-actions" style="align-self:end"><button class="button" type="submit">Kreiraj probni račun</button><button class="button secondary" type="button" id="cancelNewUser">Odustani</button></div></form><p id="newUserMessage" class="muted" aria-live="polite"></p></div>
-<!-- JavaScript popunjava usersTableBody redovima demoKorisniciM1. Svaki postojeći red dobija dugme za pregled s ID-em korisnika. -->
+<!-- Administratorski pregled i upravljanje računima. Profil majstora je samo za čitanje. -->
+<div class="page-heading"><div><p class="eyebrow">Administracija</p><h2>Korisnički računi</h2><p>Pregled i upravljanje korisničkim računima.</p></div><button class="button" id="addUser" type="button">＋ Dodaj korisnika</button></div>
+<div id="newUserPanel" class="card" hidden style="margin-bottom:18px">
+  <h3>Dodavanje korisnika</h3>
+  <form id="newUserForm" class="form-grid" style="margin-top:14px">
+    <div class="field"><label for="newUserEmail">E-mail</label><input id="newUserEmail" type="email" maxlength="100" required placeholder="korisnik@primjer.ba"></div>
+    <div class="field"><label for="newUserPassword">Privremena lozinka</label><input id="newUserPassword" type="password" minlength="8" required autocomplete="new-password"></div>
+    <div class="field"><label for="newUserRole">Uloga</label><select id="newUserRole" required><option value="majstor">Majstor</option><option value="admin">Admin</option></select></div>
+    <div class="form-actions" style="align-self:end"><button class="button" type="submit">Kreiraj račun</button><button class="button secondary" type="button" id="cancelNewUser">Odustani</button></div>
+  </form>
+</div>
+<p id="newUserMessage" class="muted" aria-live="polite"></p>
 <div class="table-wrap"><table id="usersTable"><thead><tr><th>E-mail</th><th>Uloga</th><th>Ime i prezime</th><th>Grad</th><th>Akcija</th></tr></thead><tbody id="usersTableBody"></tbody></table></div>
-<!-- Panel detalja je početno skriven. Klik na Pregled popunjava ga podacima iz probnih nizova; fields se prikazuju samo za čitanje. -->
-<div id="userDetails" class="card" style="margin-top:18px;display:none"></div>
+<!-- Podaci čitljivi administratoru i odvojene akcije za račun. -->
+<div id="userDetails" class="card" hidden style="margin-top:18px">
+  <h3 id="userDetailsTitle"></h3>
+  <div class="field" style="max-width:320px;margin-top:15px"><label for="detailRole">Uloga</label><input id="detailRole" readonly></div>
+  <div id="userProfileDetails" class="grid grid-2" style="margin-top:15px" hidden>
+    <div class="field"><label for="detailName">Ime i prezime</label><input id="detailName" readonly></div>
+    <div class="field"><label for="detailCity">Grad</label><input id="detailCity" readonly></div>
+    <div class="field"><label for="detailPhone">Telefon</label><input id="detailPhone" readonly></div>
+    <div class="field" style="grid-column:1/-1"><label for="detailDescription">Opis</label><textarea id="detailDescription" readonly></textarea></div>
+  </div>
+  <p class="muted" id="userProfileNote"></p>
+  <form id="userEmailForm" class="form-grid" style="margin-top:18px">
+    <div class="field"><label for="editUserEmail">E-mail adresa</label><input id="editUserEmail" type="email" maxlength="100" required></div>
+    <div class="form-actions" style="align-self:end"><button type="submit" class="button secondary">Sačuvaj e-mail</button></div>
+  </form>
+  <form id="userResetForm" class="form-grid" style="margin-top:18px">
+    <div class="field"><label for="resetUserPassword">Nova privremena lozinka</label><input id="resetUserPassword" type="password" minlength="8" required autocomplete="new-password"></div>
+    <div class="field"><label for="resetUserConfirm">Potvrda lozinke</label><input id="resetUserConfirm" type="password" minlength="8" required autocomplete="new-password"></div>
+    <div class="form-actions"><button type="submit" class="button secondary">Resetuj lozinku</button></div>
+  </form>
+  <p id="ownPasswordNote" class="muted" hidden>Vlastitu lozinku promijenite na stranici <a href="#promjena-lozinke">Promjena lozinke</a>.</p>
+  <div class="form-actions" style="margin-top:15px"><button id="deleteUser" class="button button-danger" type="button">Obriši korisnički račun</button><button id="closeUserDetails" type="button" class="button secondary">Zatvori pregled</button></div>
+  <p id="userDetailsMessage" class="muted" aria-live="polite"></p>
+</div>

@@ -53,10 +53,12 @@ Flight::route('PUT /admin/korisnici/@id:[0-9]+', function ($id) {
 
 /**
  * DELETE /admin/korisnici/{id} – briše korisnički račun.
- * Ulaz: ID korisnika. Izlaz: poruka (200) ili greška 404.
+ * Ulaz: ID korisnika. Izlaz: poruka (200), greška 404 ili 400 za brisanje vlastitog računa.
  * Prema pravilima naše baze, brisanje korisnika uklanja i njegov profil majstora i veze profila.
  */
 Flight::route('DELETE /admin/korisnici/@id:[0-9]+', function ($id) {
-    Flight::korisnik_service()->delete($id);
+    // Identitet administratora čitamo iz provjerenog JWT-a, ne iz zahtjeva.
+    $admin_id = Flight::get('user')['id'];
+    Flight::korisnik_service()->delete($id, $admin_id);
     Flight::json(['message' => 'Korisnički račun je obrisan.']);
 })->addMiddleware([new AuthMiddleware(), new RoleMiddleware([Roles::ADMIN])]);

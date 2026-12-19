@@ -209,6 +209,7 @@ try {
     if ($grad_id !== null) {
         testiraj('Grad CRUD: READ', fn() => mora_biti($gradovi->get_by_id($grad_id)['naziv'] === 'Testni grad ' . $oznaka, 'Naziv ne odgovara.'));
         testiraj('Grad CRUD: UPDATE', fn() => mora_biti($gradovi->update(['naziv' => 'Testni grad promjena ' . $oznaka], $grad_id)['naziv'] === 'Testni grad promjena ' . $oznaka, 'Izmjena nije spremljena.'));
+        ocekuj_gresku('Grad: zabrana izmjene koordinata (400)', fn() => $gradovi->update(['naziv' => 'Drugi naziv', 'latitude' => 42.1], $grad_id), ValidationException::class);
         ocekuj_gresku('Grad: dupli naziv', fn() => $gradovi->add(['naziv' => 'Testni grad promjena ' . $oznaka, 'latitude' => 43.8, 'longitude' => 18.4]), ValidationException::class);
     }
 
@@ -230,6 +231,7 @@ try {
             $korisnici->update(['email' => 'promjena-' . $email], $korisnik_id)['email'] === 'promjena-' . $email,
             'Email nije promijenjen.'
         ));
+        ocekuj_gresku('Korisnik: zabrana brisanja vlastitog računa', fn() => $korisnici->delete($korisnik_id, $korisnik_id), ValidationException::class);
         ocekuj_gresku('Korisnik: odbijanje pogrešne lozinke', fn() => $korisnici->provjeri_prijavu('promjena-' . $email, 'pogresna'), UnauthorizedException::class);
         // P006: promjena lozinke traži staru lozinku i sprema novi hash.
         testiraj('Korisnik: promjena vlastite lozinke', function () use ($korisnici, $korisnik_id) {
@@ -240,6 +242,13 @@ try {
             $rez = $korisnici->provjeri_prijavu('promjena-' . $email, 'NovaLozinka123');
             return mora_biti((int) $rez['id'] === (int) $korisnik_id, 'Nova lozinka nije prihvaćena.');
         });
+        testiraj('Korisnik: administratorsko resetovanje lozinke', function () use ($korisnici, $korisnik_id, $email) {
+            $korisnici->update(['lozinka' => 'ResetLozinka123'], $korisnik_id);
+            $rez = $korisnici->provjeri_prijavu('promjena-' . $email, 'ResetLozinka123');
+            return mora_biti((int) $rez['id'] === (int) $korisnik_id, 'Resetovana lozinka nije prihvaćena.');
+        });
+        ocekuj_gresku('Korisnik: prethodna lozinka nije važeća nakon reseta',
+            fn() => $korisnici->provjeri_prijavu('promjena-' . $email, 'NovaLozinka123'), UnauthorizedException::class);
     }
 
     // 4) Dodajemo profil majstora, vezan isključivo za testnog korisnika i testni grad.
@@ -264,6 +273,13 @@ try {
         testiraj('Majstor: sačuvaj moj profil (PUT)', function () use ($majstori, $korisnik_id) {
             $rez = $majstori->sacuvaj_moj_profil($korisnik_id, ['opis' => 'Opis promijenjen u testu.']);
             return mora_biti($rez['opis'] === 'Opis promijenjen u testu.', 'Opis nije spremljen.');
+        });
+        testiraj('Grad: preimenovanje zauzetog grada bez izmjene koordinata', function () use ($gradovi, $grad_id, $oznaka) {
+            $prije = $gradovi->get_by_id($grad_id);
+            $poslije = $gradovi->update(['naziv' => 'Ispravka grada ' . $oznaka], $grad_id);
+            return mora_biti($poslije['naziv'] === 'Ispravka grada ' . $oznaka &&
+                $prije['latitude'] === $poslije['latitude'] && $prije['longitude'] === $poslije['longitude'],
+                'Naziv nije spremljen ili su koordinate promijenjene.');
         });
         ocekuj_gresku('Grad: zabrana brisanja zauzetog grada (409)', fn() => $gradovi->delete($grad_id), ConflictException::class);
     }

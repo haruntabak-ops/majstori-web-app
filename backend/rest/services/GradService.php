@@ -53,47 +53,39 @@ class GradService extends BaseService
     }
 
     /**
-     * Ažurira grad preko API-ja samo kada promjena ne narušava postojeće profile majstora.
-     *
-     * Prvo učitava grad, zatim spaja stare i nove podatke. Ako se mijenja naziv ili koordinate grada koji koristi neki majstor,
-     * izmjena se odbija greškom 409. U suprotnom se podaci validiraju i spremaju. Naš postojeći frontend nema ovu mogućnost, u
-     * skladu s pravilom P010.
-     *
-     * Ulaz: $grad – nova polja grada; $id – ID postojećeg grada.
-     * Izlaz: Ažurirani grad ili izuzetak 404/409/400.
-     *
-     * Povezana poslovna pravila:
-     *   P010 – U postojećem GUI-ju nije predviđena izmjena već spremljenog grada; API operacija je zasebno ograničena.
+     * Ažurira isključivo naziv postojećeg grada, bez promjene koordinata.
+     * Naziv se može ispraviti i kada neki majstor koristi grad jer ID i lokacija ostaju isti.
+     * Ulaz: naziv grada i njegov ID. Izlaz: ažurirani grad ili izuzetak 400/404.
      */
     public function update($grad, $id)
     {
-        // Učitavamo trenutno stanje radi poređenja sa traženim izmjenama.
-        $postojeci = $this->get_by_id($id);
-        $promjene = $this->normalize($grad);
-        // Spajamo stare podatke s poljima koja su stvarno poslata.
-        $podaci = array_merge($postojeci, $promjene);
-        $promijenjena_lokacija = $podaci['naziv'] !== $postojeci['naziv'] ||
-            (float) $podaci['latitude'] !== (float) $postojeci['latitude'] ||
-            (float) $podaci['longitude'] !== (float) $postojeci['longitude'];
-        // P010: ne mijenjamo lokaciju koju već koriste profili majstora.
-        // Ako bi se lokacija promijenila, a neki majstor koristi grad, odbijamo izmjenu.
-        if ($promijenjena_lokacija && $this->koristi_se($id)) {
-            throw new ConflictException('Grad koriste profili majstora i ne može se mijenjati.');
+        if (!is_array($grad) || !isset($grad['naziv']) || !is_string($grad['naziv'])) {
+            throw new ValidationException('Potrebno je unijeti naziv grada.');
         }
-        return parent::update($podaci, $id);
+        // Koordinate se utvrđuju i potvrđuju samo prilikom dodavanja grada.
+        if (array_key_exists('latitude', $grad) || array_key_exists('longitude', $grad)) {
+            throw new ValidationException('Dozvoljena je samo izmjena naziva grada, ne i koordinata.');
+        }
+        $postojeci = $this->get_by_id($id);
+        $naziv = trim($grad['naziv']);
+        $podaci = array_merge($postojeci, ['naziv' => $naziv]);
+        // Validacija provjerava jedinstvenost naziva; u DAO šaljemo isključivo novo ime.
+        $this->validate($podaci, $id);
+        $this->dao->update(['naziv' => $naziv], $id);
+        return $this->get_by_id($id);
     }
 
     /**
      * Briše grad samo ako nije dodijeljen nijednom majstoru.
      *
      * Prvo provjerava postoji li grad, zatim poziva koristi_se() da pretraži profile majstora. Ako barem jedan profil koristi taj
-     * grad, baca ConflictException (HTTP 409); inače DAO briše grad. Naš frontend ne nudi dugme za brisanje (P010).
+     * grad, baca ConflictException (HTTP 409); inače DAO briše grad.
      *
      * Ulaz: $id – ID grada koji želimo obrisati.
      * Izlaz: Nema povratnog zapisa; izuzetak 404 ako grad ne postoji ili 409 ako se koristi.
      *
      * Povezana poslovna pravila:
-     *   P010 – Administratorski frontend ne nudi brisanje već spremljenih gradova.
+     *   Dorada M4 – moguće je brisanje samo grada koji se ne koristi.
      */
     public function delete($id)
     {
@@ -111,7 +103,7 @@ class GradService extends BaseService
      * Provjerava je li neki profil majstora povezan sa zadanim gradom.
      *
      * Čita sve profile preko MajstorDao i poredi njihov grad_id sa traženim ID-jem. Odmah vraća true na prvom podudaranju; ako
-     * nijedan majstor ne koristi grad, vraća false. Ova provjera se koristi prije izmjene i brisanja.
+     * nijedan majstor ne koristi grad, vraća false. Ova provjera se koristi prije brisanja.
      *
      * Ulaz: $grad_id – ID grada koji provjeravamo.
      * Izlaz: true ako ga koristi barem jedan majstor; false ako ga niko ne koristi.

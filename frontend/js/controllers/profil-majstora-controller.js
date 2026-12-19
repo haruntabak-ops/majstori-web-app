@@ -1,53 +1,50 @@
-// JavaScript objekt za views/profil-majstora.html. U app.js registrujemo ovaj objekt uz naziv frontend stranice, tako da SPApp zna koji init() treba
-// pozvati.
+// Controller javnog profila. ID profila dobija iz kartice na stranici za pretragu.
 const ProfilMajstoraController = {
-    // Funkcija init() popunjava javni profil podacima prvog probnog majstora. Poziva je app.js unutar onReady pri svakom ulasku u ovaj SPApp prikaz. Ne
-    // prima parametre niti vraća vrijednost.
+    majstorId: null,
+
     init: function () {
+        // Pri ulasku skrivamo sadržaj prethodno prikazanog profila dok ne dobijemo novi iz baze.
+        $("#publicProfileContent").prop("hidden", true);
+        $("#publicProfileName").text("Profil majstora");
+        $("#publicProfileMessage").text("Učitavanje profila...").prop("hidden", false);
 
-        // SPApp pri prvom ulasku učita HTML i zadržava ga u DOM-u (HTML dokumentu u memoriji). OnReady poziva init() svaki put kada se vratimo na view.
-        // Svaki put pripremamo prikaz iz demo podataka. Ne učitavamo ponovo index.html.
+        // Ako je stranica otvorena direktno, a prethodno nije izabran majstor, nemamo ID za REST zahtjev.
+        const id = ProfilMajstoraController.majstorId;
+        if (id === null) {
+            $("#publicProfileMessage").text("Odaberite majstora na stranici za pretragu.");
+            return;
+        }
 
-        // Uzimamo prvi objekt iz niza demoMajstoriM1 (indeks 0). Trenutna demonstracija uvijek prikazuje taj profil, ne bira još majstora prema ID-u linka
-        // iz pretrage.
-        const profile = demoMajstoriM1[0];
-
-        // Pomoćna arrow funkcija putText(id, value) prima ID HTML elementa i tekst koji u njega upisujemo. Ako element postoji, koristi textContent. Ne
-        // vraća vrijednost; služi da istu provjeru ne pišemo šest puta.
-        const putText = (id, value) => {
-            const element = document.getElementById(id);
-
-            if (element) {
-                element.textContent = value;
+        // GET /majstori/{id} već vraća sve podatke potrebne za profil, uključujući niz majstorluka.
+        MajstorService.getById(id, function (profile) {
+            // Prikazujemo odgovor za majstora koji je trenutno odabran.
+            if (ProfilMajstoraController.majstorId === id) {
+                ProfilMajstoraController.prikaziProfil(profile);
             }
-        };
+        }, function (message) {
+            $("#publicProfileMessage").text(message);
+        });
+    },
 
-        // Pozivamo putText za naslov, ime u kartici, sažetak, grad, telefon i opis. Template literal ubacuje vrijednosti u tekst zajedno sa ikonama.
-        putText("publicProfileName", profile.ime);
-        putText("publicProfileCardName", profile.ime);
-        putText("publicProfileSummary", profile.sazetak);
-        putText("publicProfileCity", `⌖ ${profile.grad}`);
-        putText("publicProfilePhone", `☎ ${profile.telefon}`);
-        putText("publicProfileDescription", profile.opis);
+    prikaziProfil: function (profile) {
+        // Backend vraća ime i prezime kao zasebna polja, a naziv grada kao grad_naziv.
+        const imePrezime = profile.ime + " " + profile.prezime;
+        $("#publicProfileName, #publicProfileCardName").text(imePrezime);
+        $("#publicProfileCity").text("⌖ " + profile.grad_naziv);
+        $("#publicProfilePhone").text("☎ " + profile.telefon);
+        $("#publicProfileDescription").text(profile.opis || "");
 
-        // Za svaku kategoriju k iz profila map() formira span s CSS klasom tag, a join("") spaja sve spanove u jedan HTML tekst bez zareza. innerHTML
-        // prikazuje sve oznake.
-        const tags = document.getElementById("publicProfileTags");
-
-        if (tags) {
-            tags.innerHTML = profile.kategorije.map(k => `<span class="tag">${k}</span>`).join("");
+        // empty() uklanja prethodne oznake, a append() dodaje span za svaku direktno odabranu kategoriju.
+        const tags = $("#publicProfileTags");
+        tags.empty();
+        for (const kategorija of profile.majstorluci) {
+            tags.append($('<span class="tag"></span>').text(kategorija.naziv));
         }
 
-        // Pronalazimo readonly polja za kontakt, pa preko value upisujemo telefon i grad. readonly omogućava čitanje bez uređivanja u ovoj formi.
-        const phone = document.getElementById("publicContactPhone");
-        const city = document.getElementById("publicContactCity");
-
-        if (phone) {
-            phone.value = profile.telefon;
-        }
-
-        if (city) {
-            city.value = profile.grad;
-        }
+        // val() postavlja vrijednost input polja. Polja su readonly pa korisnik može pročitati, ali ne i izmijeniti kontakt.
+        $("#publicContactPhone").val(profile.telefon);
+        $("#publicContactCity").val(profile.grad_naziv);
+        $("#publicProfileMessage").prop("hidden", true);
+        $("#publicProfileContent").prop("hidden", false);
     }
 };

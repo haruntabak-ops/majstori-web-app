@@ -7,13 +7,13 @@
   </div>
   <a class="button" href="#pretraga">⌕ &nbsp; Pretraži majstore</a>
 </div>
-<!-- Tri kartice statistike. ID-evi statArtisans, statCategories i statCities povezuju elemente s PocetnaController.init() koji zamjenjuje početne nule demo vrijednostima. -->
+<!-- Tri kartice statistike. ID-evi statArtisans, statCategories i statCities povezuju elemente s PocetnaController.init() koji upisuje statistiku koju vraća backend. -->
 <div class="grid grid-3 home-stats">
-  <div class="card stat-card"><div class="stat-icon">♙</div><div><p class="stat-label">Majstori u bazi</p><strong class="stat-number" id="statArtisans">0</strong></div></div>
-  <div class="card stat-card"><div class="stat-icon">☷</div><div><p class="stat-label">Kategorije majstorluka</p><strong class="stat-number" id="statCategories">0</strong></div></div>
-  <div class="card stat-card"><div class="stat-icon">⌖</div><div><p class="stat-label">Gradovi</p><strong class="stat-number" id="statCities">0</strong></div></div>
+  <div class="card stat-card"><div class="stat-icon">♙</div><div><p class="stat-label">Majstori u bazi</p><strong class="stat-number" id="statArtisans">–</strong></div></div>
+  <div class="card stat-card"><div class="stat-icon">☷</div><div><p class="stat-label">Kategorije majstorluka</p><strong class="stat-number" id="statCategories">–</strong></div></div>
+  <div class="card stat-card"><div class="stat-icon">⌖</div><div><p class="stat-label">Gradovi</p><strong class="stat-number" id="statCities">–</strong></div></div>
 </div>
-<p class="demo-disclaimer">Brojevi su probni podaci za M1 demonstraciju, nisu preuzeti iz baze.</p>
+<p id="statMessage" class="notice" hidden></p>
 <!-- Upute za korisnika koriste ol (numerisanu listu) i li stavke; link vodi na view pretrage. -->
 <div class="card how-to-search">
   <h3>Kako pretraživati majstore?</h3>

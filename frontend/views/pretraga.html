@@ -1,23 +1,23 @@
-<!-- Javni view pretrage. PretragaController.init() popunjava formu, crta stablo i prikazuje primjere majstora. -->
+<!-- Javni view pretrage. PretragaController.init() popunjava formu, crta stablo i prikazuje majstore iz baze. -->
 <div class="page-heading"><div><p class="eyebrow">Javni dio aplikacije</p><h2>Pretraga majstora</h2><p>Odaberite jednu ili više kategorija, grad i željenu udaljenost.</p></div></div>
       <div class="search-panel">
-<!-- Forma obuhvata stablo, grad i radijus. JavaScript pronalazi formu prema ID-u searchForm i registruje submit koji prikazuje kriterije, ali ne vrši stvarnu pretragu. -->
+<!-- Forma obuhvata stablo, grad i radijus. JavaScript pronalazi formu prema ID-u searchForm i registruje submit koji pokreće REST pretragu. -->
         <form id="searchForm" class="content-stack">
 <!-- searchCategoryTree je kontejner u koji category-tree.js generiše HTML stabla s checkboxima. -->
-          <div class="field"><label>Stablo majstorluka — odaberi jednu ili više kategorija</label><div id="searchCategoryTree" class="tree-container"></div><p class="muted">Probne kategorije za M1. Kasnije će se učitavati iz baze preko PHP backenda.</p></div>
-<!-- Select city se dopunjava iz demoGradoviM1. Select radius sadrži unaprijed zadane udaljenosti; prazan value predstavlja opciju bez ograničenja. -->
+          <div class="field"><label>Stablo majstorluka — odaberi jednu ili više kategorija</label><div id="searchCategoryTree" class="tree-container"></div></div>
+<!-- Select city se dopunjava gradovima vraćenim iz backenda. Select radius sadrži unaprijed zadane udaljenosti; prazan value predstavlja opciju bez ograničenja. -->
           <div class="form-grid">
             <div class="field"><label for="city">Grad</label><select id="city"><option value="">Svi gradovi</option></select></div>
             <div class="field"><label for="radius">Udaljenost od grada (opcionalno)</label><select id="radius"><option value="">Bez ograničenja udaljenosti</option><option value="10">10 km</option><option value="25">25 km</option><option value="50">50 km</option><option value="100">100 km</option></select></div>
           </div>
-<!-- type="submit" pokreće događaj slanja forme, a type="reset" vraća elemente forme na njihove početne vrijednosti. -->
+<!-- type="submit" pokreće događaj slanja forme, a type="reset" pokreće događaj za poništavanje kriterija. -->
           <div class="form-actions" style="margin-top:0"><button class="button" type="submit">Prikaži rezultate</button><button class="button secondary" type="reset">Poništi</button></div>
         </form>
       </div>
-<!-- Kontejner rezultata sadrži broj majstora (searchResultCount) i sampleSearchResults koji JavaScript popunjava HTML karticama. Pri submit-u se dodaje probna poruka s izabranim kriterijima. -->
+<!-- Kontejner rezultata sadrži broj majstora (searchResultCount) i sampleSearchResults koji JavaScript popunjava HTML karticama. Pri submit-u se učitavaju rezultati iz REST odgovora. -->
       <div id="searchResults" class="content-stack" style="margin-top:22px">
-        <!-- Prazan kontejner za posljednje kriterije pretrage; JavaScript mijenja samo ovu poruku, ne ostale probne kartice. -->
+        <!-- Kontejner za eventualne poruke greške pri pretrazi. -->
         <div id="searchCriteria" class="notice" hidden></div>
-        <div class="page-heading" style="margin-bottom:0"><div><h2 style="font-size:19px">Primjeri rezultata</h2><p>Probni podaci za prikaz izgleda u M1.</p></div><span class="pill" id="searchResultCount"></span></div>
+        <div class="page-heading" style="margin-bottom:0"><div><h2 style="font-size:19px">Rezultati pretrage</h2></div><span class="pill" id="searchResultCount"></span></div>
         <div id="sampleSearchResults" class="grid grid-2"></div>
       </div>

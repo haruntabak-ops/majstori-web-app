@@ -5,7 +5,7 @@ const PocetnaController = {
     init: function () {
 
         // SPApp pri prvom ulasku učita HTML i zadržava ga u DOM-u (HTML dokumentu u memoriji). OnReady poziva init() svaki put kada se vratimo na view.
-        // Kao u profesoricinom Campus Events primjeru, svaki put pripremamo svjež prikaz iz demo podataka. Ne učitavamo ponovo index.html.
+        // Svaki put pripremamo prikaz iz demo podataka. Ne učitavamo ponovo index.html.
 
         // Tražimo tri HTML elementa iz views/pocetna.html prema njihovim ID-evima. U njih upisujemo brojeve majstora, kategorija i gradova.
         const artisans = document.getElementById("statArtisans");

@@ -22,45 +22,34 @@
         <span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4l-3 3-3-3 3-3Z"/></svg></span>
         <span><strong>Majstori</strong><small>Web aplikacija</small><span class="app-author">Harun Tabak · IBU · 2026</span></span>
       </a>
-<!-- Privremeni select za simulaciju uloga, ne stvarna prijava. id demoRole koristi app.js za čitanje izabrane vrijednosti (anonymous, artisan ili admin). -->
-      <div class="role-demo-picker">
-        <label for="demoRole">Izbor uloge <span>(privremeno za M1)</span></label>
-        <select id="demoRole" aria-label="Izbor uloge, privremeno za M1">
-          <option value="anonymous">Anonimni korisnik</option>
-          <option value="artisan">Majstor</option>
-          <option value="admin">Administrator</option>
-        </select>
-      </div>
-
-<!-- Meni za anonimne korisnike. data-menu-section označava kojoj ulozi pripada grupa; app.js sakriva grupe za druge uloge.
-     Link href određuje SPApp stranicu, a data-page služi app.js za označavanje aktivnog linka. -->
-      <div class="nav-section-label" data-menu-section="anonymous">GLAVNI MENI</div>
-      <nav class="main-nav" data-menu-section="anonymous" aria-label="Glavni meni">
+<!-- Glavni meni je zajednički svim korisnicima. Samo je link Prijava namijenjen anonimnim korisnicima. -->
+      <div class="nav-section-label">GLAVNI MENI</div>
+      <nav class="main-nav" aria-label="Glavni meni">
         <a href="#pocetna" class="nav-link active" data-page="pocetna"><span class="nav-icon">⌂</span><span>Početna</span></a>
         <a href="#pretraga" class="nav-link" data-page="pretraga"><span class="nav-icon">⌕</span><span>Pretraga majstora</span></a>
-        <a href="#prijava" class="nav-link" data-page="prijava"><span class="nav-icon">↪</span><span>Prijava</span></a>
+        <a href="#prijava" class="nav-link" data-page="prijava" data-menu-section="anonymous"><span class="nav-icon">↪</span><span>Prijava</span></a>
       </nav>
 
 <!-- Meni majstora: lični profil, majstorluci i promjena lozinke. Ključevi linkova moraju odgovarati id vrijednostima u main#spapp. -->
-      <div class="nav-section-label" data-menu-section="artisan">MOJ NALOG</div>
-      <nav class="main-nav" data-menu-section="artisan" aria-label="Moj nalog">
+      <div class="nav-section-label" data-menu-section="majstor" hidden>MOJ NALOG</div>
+      <nav class="main-nav" data-menu-section="majstor" hidden aria-label="Moj nalog">
         <a href="#moj-profil" class="nav-link" data-page="moj-profil"><span class="nav-icon">♙</span><span>Moj profil</span></a>
         <a href="#moji-majstorluci" class="nav-link" data-page="moji-majstorluci"><span class="nav-icon">◇</span><span>Moji majstorluci</span></a>
         <a href="#promjena-lozinke" class="nav-link" data-page="promjena-lozinke"><span class="nav-icon">▣</span><span>Promjena lozinke</span></a>
       </nav>
 
-<!-- Administratorski meni, koji se prikazuje pri izboru admin demo uloge. Ovo skrivanje menija nije sigurnosna kontrola pristupa. -->
-      <div class="nav-section-label" data-menu-section="admin">ADMINISTRACIJA</div>
-      <nav class="main-nav" data-menu-section="admin" aria-label="Administracija">
+<!-- Administratorski meni, koji se prikazuje prijavljenom administratoru. Ovo skrivanje menija nije sigurnosna kontrola pristupa. -->
+      <div class="nav-section-label" data-menu-section="admin" hidden>ADMINISTRACIJA</div>
+      <nav class="main-nav" data-menu-section="admin" hidden aria-label="Administracija">
         <a href="#korisnici" class="nav-link" data-page="korisnici"><span class="nav-icon">♧</span><span>Korisnici</span></a>
         <a href="#kategorije" class="nav-link" data-page="kategorije"><span class="nav-icon">☷</span><span>Kategorije</span></a>
         <a href="#gradovi" class="nav-link" data-page="gradovi"><span class="nav-icon">⌖</span><span>Gradovi</span></a>
       </nav>
 
-<!-- Donji dio bočnog menija s informacijom da su podaci probni i linkom za odjavu. Odjava je samo demonstracijski view. -->
+<!-- Link za odjavu prikazuje se samo prijavljenim korisnicima. -->
       <div class="sidebar-bottom">
-        <div class="prototype-note"><span class="status-dot"></span><span>Prikaz za M1<br><small>Probni podaci</small></span></div>
-        <a href="#odjava" class="nav-link logout-link" data-page="odjava"><span class="nav-icon">⇥</span><span>Odjava</span></a>
+        <div class="prototype-note"><span class="status-dot"></span><span>Dio podataka je još probni</span></div>
+        <a href="#odjava" class="nav-link logout-link" data-page="odjava" hidden><span class="nav-icon">⇥</span><span>Odjava</span></a>
       </div>
     </aside>
 
@@ -90,14 +79,14 @@
             <path d="M400 22h100M400 34h76M400 46h88" stroke="#c4d8fa" stroke-width="5" stroke-linecap="round"/>
           </svg>
         </div>
-<!-- Zaglavlje prikazuje ime/status demo uloge, koje ažurira primijeniDemoUlogu() u app.js. -->
+<!-- Zaglavlje prikazuje e-mail i ulogu prijavljenog korisnika. -->
         <div class="account-card">
           <div class="avatar" aria-hidden="true">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-4 3-6 7-6s6.5 2 7 6"/></svg>
           </div>
           <div class="account-info">
-            <strong>Demo korisnik</strong>
-            <span><i class="role-dot"></i> Prikaz za M1 · bez prijave</span>
+            <strong>Anonimni korisnik</strong>
+            <span><i class="role-dot"></i> Bez prijave</span>
           </div>
         </div>
       </header>
@@ -118,13 +107,18 @@
         <section id="pocetna" data-load="pocetna.html"><div class="notice spapp-loading">Učitavanje početne stranice...</div></section>
       </main>
 <!-- Footer je zajednički svim prikazima i ne mijenja se kada SPApp učita drugi view. -->
-      <footer class="footer"><span>Majstori Web App</span><span>Milestone 1 · Statički prikaz</span></footer>
+      <footer class="footer"><span>Majstori Web App</span><span>Milestone 4</span></footer>
     </div>
   </div>
 
 <!-- Prvo učitavamo jednu kopiju jQuery biblioteke, pa SPApp dodatak koji se veže za jQuery. Ponovno učitavanje jQueryja nakon SPApp-a može ukloniti njegovu funkciju $.spapp. -->
   <script src="js/lib/jquery.min.js"></script>
   <script src="js/lib/jquery.spapp.js"></script>
+<!-- Prvo učitavamo postavke, Auth i RestClient, pa Service koji ih koristi. -->
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/rest-client.js"></script>
+  <script src="js/services/auth-service.js"></script>
 <!-- Demonstracijski nizovi se učitavaju prije funkcija koje ih koriste; category-tree.js sadrži zajedničke funkcije za stablo kategorija. -->
   <script src="js/demo-data.js"></script>
   <script src="js/category-tree.js"></script>

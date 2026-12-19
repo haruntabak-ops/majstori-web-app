@@ -1,6 +1,5 @@
-<!-- View ličnog profila majstora; MojProfilController.init() učitava prvi demo profil, popunjava formu i gradove. -->
+<!-- View ličnog profila majstora; MojProfilController.init() učitava profil prijavljenog majstora i gradove iz baze. -->
 <div class="page-heading"><div><p class="eyebrow">Moj nalog</p><h2>Podaci o profilu</h2><p>Majstor ovdje uređuje svoje osnovne podatke.</p></div></div>
-      <div class="notice">Probni prikaz za M1. Podaci se još ne čuvaju u bazi.</div>
 <!-- profileForm grupiše polja za ime, prezime, telefon, grad i opis. id atributi omogućavaju JavaScriptu popunjavanje value vrijednosti. label for povezuje oznaku sa odgovarajućim poljem.
-     Submit trenutno samo prikazuje poruku u profileMessage; nema trajnog čuvanja. -->
+     Submit šalje podatke Controlleru za čuvanje putem REST API-ja, a rezultat se prikazuje u profileMessage. -->
       <div class="card"><form id="profileForm" class="content-stack"><div class="form-grid"><div class="field"><label for="firstName">Ime</label><input id="firstName" value=""></div><div class="field"><label for="lastName">Prezime</label><input id="lastName" value=""></div><div class="field"><label for="profilePhone">Telefon</label><input id="profilePhone" value=""></div><div class="field"><label for="profileCity">Grad</label><select id="profileCity"></select></div></div><div class="field"><label for="description">Opis</label><textarea id="description" placeholder="Ukratko opišite svoje usluge"></textarea></div><div class="form-actions"><button class="button" type="submit">Sačuvaj promjene</button></div><p id="profileMessage" class="muted"></p></form></div>

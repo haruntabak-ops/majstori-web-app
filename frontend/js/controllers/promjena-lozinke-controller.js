@@ -1,33 +1,46 @@
-// JavaScript objekt za views/promjena-lozinke.html. U app.js registrujemo ovaj objekt uz naziv frontend stranice, tako da SPApp zna koji init() treba
-// pozvati.
+// Controller za views/promjena-lozinke.html.
 const PromjenaLozinkeController = {
-    // Funkcija init() priprema događaj forme za demonstraciju promjene lozinke. Poziva je app.js unutar onReady pri svakom ulasku u ovaj SPApp prikaz. Ne
-    // prima parametre niti vraća vrijednost.
     init: function () {
+        // Pri svakom ulasku na stranicu uklanjamo ranije unijete lozinke i staru poruku.
+        document.getElementById("passwordForm").reset();
+        $("#passwordMessage").text("");
+        $("#passwordForm :input").prop("disabled", false);
 
-        // SPApp pri prvom ulasku učita HTML i zadržava ga u DOM-u (HTML dokumentu u memoriji). OnReady poziva init() svaki put kada se vratimo na view.
-        // Svaki put pripremamo prikaz iz demo podataka. Ne učitavamo ponovo index.html.
-        // Na postojećim HTML elementima koristimo jQuery off("click").on("click", funkcija) za klik ili off("submit").on("submit", funkcija) za formu.
-        // off uklanja prethodne jQuery funkcije za taj događaj, a on registruje novu. Tako se nakon više ulazaka jedan klik ili submit ne obrađuje više puta.
+        // off uklanja stari submit događaj, a on registruje novi pri svakom ulasku u SPApp prikaz.
+        $("#passwordForm").off("submit").on("submit", function (e) {
+            e.preventDefault();
+            PromjenaLozinkeController.sacuvaj();
+        });
+    },
 
-        // Pronalazimo formu s poljima za trenutnu i novu lozinku i potvrdu iz views/promjena-lozinke.html.
-        const passwordForm = document.getElementById("passwordForm");
+    sacuvaj: function () {
+        // val() čita vrijednosti iz tri password inputa. Nazivi ključeva odgovaraju postojećoj REST ruti.
+        const podaci = {
+            stara_lozinka: $("#currentPassword").val(),
+            nova_lozinka: $("#newPassword").val(),
+            potvrda_lozinke: $("#confirmPassword").val()
+        };
 
-        // Pri povratku uklanjamo stari unos (uključujući lozinku) i prethodnu poruku. reset() vraća HTML polja na početne vrijednosti.
-        if (passwordForm) {
-            passwordForm.reset();
+        // Jednostavna provjera predviđena FRONTEND_API_PLAN.md: dvije nove lozinke se moraju podudarati.
+        // Ako nisu iste, return prekida funkciju prije slanja AJAX zahtjeva. Backend svakako ponavlja provjeru.
+        if (podaci.nova_lozinka !== podaci.potvrda_lozinke) {
+            $("#passwordMessage").text("Nova lozinka i potvrda se ne podudaraju.");
+            return;
         }
 
-        document.getElementById("passwordMessage").textContent = "";
-
-        // Registrujemo submit događaj. Parametar e je događaj; preventDefault() sprečava slanje forme i osvježavanje stranice. U passwordMessage prikazujemo
-        // poruku.
-        // Funkcija ne provjerava niti mijenja lozinku i ne šalje unesene vrijednosti serveru.
-        if (passwordForm) {
-            $(passwordForm).off("submit").on("submit", e => {
-                e.preventDefault();
-                document.getElementById("passwordMessage").textContent = "Promjena lozinke još nije povezana s backendom.";
-            });
-        }
+        // Servis šalje PUT /promjena-lozinke. Backend iz JWT-a utvrđuje korisnika,
+        // provjerava trenutnu lozinku i čuva hash nove. Controller ne radi hashiranje.
+        $("#passwordForm :input").prop("disabled", true);
+        $("#passwordMessage").text("Promjena lozinke...");
+        AuthService.changePassword(podaci, function () {
+            // Uspješna promjena: praznimo sva tri polja. JWT ostaje prema postojećoj backend implementaciji.
+            document.getElementById("passwordForm").reset();
+            $("#passwordMessage").text("Lozinka je uspješno promijenjena.");
+            $("#passwordForm :input").prop("disabled", false);
+        }, function (message) {
+            // Ako backend odbije promjenu, prikazujemo njegovu poruku i omogućavamo ponovni unos.
+            $("#passwordMessage").text(message);
+            $("#passwordForm :input").prop("disabled", false);
+        });
     }
 };

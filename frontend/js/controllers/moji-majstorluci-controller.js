@@ -1,30 +1,96 @@
-// JavaScript objekt za views/moji-majstorluci.html. U app.js registrujemo ovaj objekt uz naziv frontend stranice, tako da SPApp zna koji init() treba
-// pozvati.
+// Controller za views/moji-majstorluci.html. Koristi isto stablo kategorija kao javna pretraga.
 const MojiMajstorluciController = {
-    // Funkcija init() crta stablo s probno označenim uslugama i povezuje dugme za čuvanje. Poziva je app.js unutar onReady pri svakom ulasku u ovaj SPApp
-    // prikaz. Ne prima parametre niti vraća vrijednost.
+    // kategorije sadrži sve kategorije iz baze, odabrane sadrži ID-eve direktno označenih kategorija,
+    // a Set otvorene pamti ID-eve otvorenih grana bez duplikata (isti način rada kao u javnoj pretrazi).
+    kategorije: [],
+    odabrane: [],
+    otvorene: new Set(),
+
     init: function () {
+        // Pri svakom ulasku učitavamo aktuelne podatke prijavljenog majstora.
+        MojiMajstorluciController.ucitaj();
 
-        // SPApp pri prvom ulasku učita HTML i zadržava ga u DOM-u (HTML dokumentu u memoriji). OnReady poziva init() svaki put kada se vratimo na view.
-        // Svaki put pripremamo prikaz iz demo podataka. Ne učitavamo ponovo index.html.
-        // Na postojećim HTML elementima koristimo jQuery off("click").on("click", funkcija) za klik ili off("submit").on("submit", funkcija) za formu.
-        // off uklanja prethodne jQuery funkcije za taj događaj, a on registruje novu. Tako se nakon više ulazaka jedan klik ili submit ne obrađuje više puta.
+        // off sprečava višestruko registrovanje klika kada se korisnik više puta vrati na SPApp stranicu.
+        $("#saveTrades").off("click").on("click", function () {
+            MojiMajstorluciController.sacuvaj();
+        });
+    },
 
-        // Zajednička funkcija iz category-tree.js prima element myTradesTree, niz probno odabranih ID-eva, true za checkboxe i false za admin dugmad. Prikazuje
-        // postojeće probne usluge.
-        nacrtajStablo(document.getElementById("myTradesTree"), odabraniMajstorluciM1, true, false);
+    ucitaj: function () {
+        // Uklanjamo prethodni prikaz i onemogućavamo dugme dok ne dobijemo i kategorije i odabire iz baze.
+        MojiMajstorluciController.kategorije = [];
+        MojiMajstorluciController.odabrane = [];
+        MojiMajstorluciController.otvorene = new Set();
+        $("#myTradesTree").text("Učitavanje majstorluka...");
+        $("#tradesMessage").text("");
+        $("#saveTrades").prop("disabled", true);
 
-        // Ponovnim ulaskom prikazujemo probne odabire i brišemo prethodnu poruku o čuvanju.
-        document.getElementById("tradesMessage").textContent = "";
+        // Prvo GET /kategorije vraća cijelo stablo, kao ravan niz kategorija s id i roditelj_id.
+        KategorijaService.getAll(function (kategorije) {
+            MojiMajstorluciController.kategorije = kategorije;
+            // Na početku otvaramo sve grane da korisnik vidi svoje odabire.
+            for (const kategorija of kategorije) {
+                MojiMajstorluciController.otvorene.add(Number(kategorija.id));
+            }
 
-        // Tražimo dugme za čuvanje majstorluka. Klik pokreće arrow funkciju koja samo upisuje obavijest u tradesMessage; odabir nije poslan backendu niti
-        // trajno sačuvan.
-        const saveTrades = document.getElementById("saveTrades");
-
-        if (saveTrades) {
-            $(saveTrades).off("click").on("click", () => {
-                document.getElementById("tradesMessage").textContent = "Odabrane kategorije nisu sačuvane u bazi u ovoj fazi.";
+            // Sada GET /moji-majstorluci vraća samo veze prijavljenog majstora prema njegovom JWT tokenu.
+            // Svaka veza je objekt s poljima majstor_id i kategorija_id.
+            MajstorService.getMojiMajstorluci(function (veze) {
+                MojiMajstorluciController.ucitajOdabrane(veze);
+                // Tek kada imamo oba niza, crtamo stablo s već označenim checkboxima.
+                MojiMajstorluciController.prikaziStablo();
+                $("#saveTrades").prop("disabled", false);
+            }, function (message, xhr) {
+                // Majstor koji nema profil još ne može čuvati veze u tabeli MAJSTOR_KATEGORIJE.
+                if (xhr.status === 404) {
+                    $("#myTradesTree").text("Prvo kreirajte svoj profil na stranici Moj profil.");
+                } else {
+                    $("#myTradesTree").text(message);
+                }
             });
+        }, function (message) {
+            $("#myTradesTree").text(message);
+        });
+    },
+
+    ucitajOdabrane: function (veze) {
+        // Odgovor backenda je niz objekata. Za označavanje checkboxa trebaju nam samo ID-evi kategorija.
+        // Number() pretvara ID u broj, jer zajednička funkcija stabla upoređuje brojčane ID-eve.
+        MojiMajstorluciController.odabrane = [];
+        for (const veza of veze) {
+            MojiMajstorluciController.odabrane.push(Number(veza.kategorija_id));
         }
+    },
+
+    prikaziStablo: function () {
+        // Parametri: HTML kontejner, niz odabranih ID-eva, true za checkboxe, false za admin dugmad,
+        // niz svih kategorija i Set otvorenih grana. Zajednička funkcija nacrtajStablo() već je prilagođena u Fazi 5.
+        // Pri označavanju mijenja upravo proslijeđeni niz odabrane, pa i odabiri u zatvorenim granama ostaju zapamćeni.
+        nacrtajStablo(document.getElementById("myTradesTree"), MojiMajstorluciController.odabrane,
+            true, false, MojiMajstorluciController.kategorije, MojiMajstorluciController.otvorene);
+    },
+
+    sacuvaj: function () {
+        // Šaljemo kompletan izbor direktno označenih kategorija. Prazan niz [] znači ukloniti sve veze.
+        // Ne dodajemo automatski podkategorije i ne šaljemo ID majstora: backend ga pronalazi prema JWT-u.
+        const podaci = {
+            kategorija_ids: MojiMajstorluciController.odabrane
+        };
+
+        // Dok traje čuvanje onemogućavamo dugme i elemente stabla. Tako korisnik neće mijenjati
+        // odabir dok backend sprema trenutni izbor.
+        $("#saveTrades, #myTradesTree :input").prop("disabled", true);
+        $("#tradesMessage").text("Čuvanje majstorluka...");
+        MajstorService.sacuvajMojeMajstorluke(podaci, function (veze) {
+            // Backend vraća konačni niz sačuvanih veza. Iz njega ponovo označavamo stablo.
+            MojiMajstorluciController.ucitajOdabrane(veze);
+            MojiMajstorluciController.prikaziStablo();
+            $("#tradesMessage").text("Majstorluci su uspješno sačuvani.");
+            $("#saveTrades").prop("disabled", false);
+        }, function (message) {
+            // Kod greške postojeći izbor ostaje u formi kako bi korisnik mogao ponoviti spremanje.
+            $("#tradesMessage").text(message);
+            $("#saveTrades, #myTradesTree :input").prop("disabled", false);
+        });
     }
 };

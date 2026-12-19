@@ -1,57 +1,94 @@
-// JavaScript objekt za views/moj-profil.html. U app.js registrujemo ovaj objekt uz naziv frontend stranice, tako da SPApp zna koji init() treba
-// pozvati.
+// Controller za views/moj-profil.html. SPApp preko app.js poziva init() pri svakom ulasku na stranicu.
 const MojProfilController = {
-    // Funkcija init() popunjava formu ličnog profila majstora i registruje njen submit događaj. Poziva je app.js unutar onReady pri svakom ulasku u ovaj
-    // SPApp prikaz. Ne prima parametre niti vraća vrijednost.
     init: function () {
+        // Frontend ne mora znati ID profila ili korisnika. Backend prepoznaje prijavljenog majstora iz JWT tokena.
+        MojProfilController.ucitaj();
 
-        // SPApp pri prvom ulasku učita HTML i zadržava ga u DOM-u (HTML dokumentu u memoriji). OnReady poziva init() svaki put kada se vratimo na view.
-        // Svaki put pripremamo prikaz iz demo podataka. Ne učitavamo ponovo index.html.
-        // Na postojećim HTML elementima koristimo jQuery off("click").on("click", funkcija) za klik ili off("submit").on("submit", funkcija) za formu.
-        // off uklanja prethodne jQuery funkcije za taj događaj, a on registruje novu. Tako se nakon više ulazaka jedan klik ili submit ne obrađuje više puta.
+        // off uklanja prethodni submit događaj, a on registruje novi. SPApp zadržava formu u DOM-u,
+        // pa bez off jedan klik na dugme nakon više ulazaka može pokrenuti više zahtjeva.
+        $("#profileForm").off("submit").on("submit", function (e) {
+            e.preventDefault(); // Ne osvježavamo cijelu stranicu, nego podatke spremamo AJAX zahtjevom.
+            MojProfilController.sacuvaj();
+        });
+    },
 
-        // Uzimamo prvog probnog majstora (indeks 0) iz demoMajstoriM1 u demo-data.js. Ovo nije profil stvarno prijavljenog korisnika.
-        const profile = demoMajstoriM1[0];
+    ucitaj: function () {
+        // Brišemo prethodno prikazane podatke i privremeno onemogućavamo formu dok čekamo odgovor backenda.
+        // jQuery selektor :input pronalazi input, select, textarea i button elemente unutar forme.
+        $("#profileForm :input").prop("disabled", true);
+        $("#firstName, #lastName, #profilePhone, #description").val("");
+        $("#profileCity").html('<option value="">Odaberite grad</option>');
+        $("#profileMessage").text("Učitavanje profila...");
 
-        // Stara poruka pripada prethodnom pokušaju čuvanja. Brišemo je pri ulasku i ispod ponovo popunjavamo originalne demo podatke.
-        document.getElementById("profileMessage").textContent = "";
-
-        // Tražimo input za ime. Ako postoji, popunjavamo formu profilom; value određuje sadržaj inputa, selecta ili textarea elementa.
-        const firstName = document.getElementById("firstName");
-
-        if (firstName) {
-            // split(" ") dijeli puno ime na niz riječi. [0] uzima prvu riječ kao ime, slice(1) preostale riječi, a join(" ") ih spaja u prezime s razmacima.
-            firstName.value = profile.ime.split(" ")[0];
-            document.getElementById("lastName").value = profile.ime.split(" ").slice(1).join(" ");
-            document.getElementById("profilePhone").value = profile.telefon;
-            document.getElementById("description").value = profile.opis;
-
-            // Pronalazimo padajući meni za grad. forEach prolazi niz demoGradoviM1; parametar grad je jedan objekt. createElement pravi option, a appendChild
-            // ga dodaje u select.
+        // Prvo učitavamo gradove. U option.value spremamo ID grada, dok se korisniku prikazuje naziv.
+        // Tako prilikom spremanja profila šaljemo grad_id, a ne proizvoljno uneseni naziv ili koordinate.
+        GradService.getAll(function (gradovi) {
             const citySelect = document.getElementById("profileCity");
-
-            // Prvo brišemo dosadašnje opcije kako se isti gradovi ne bi duplirali nakon povratka na stranicu.
-            citySelect.innerHTML = "";
-            demoGradoviM1.forEach(grad => {
+            for (const grad of gradovi) {
                 const option = document.createElement("option");
-                option.value = grad.naziv;
+                option.value = grad.id;
                 option.textContent = grad.naziv;
                 citySelect.appendChild(option);
+            }
+
+            // Tek nakon što je select popunjen gradovima dohvatamo vlastiti profil.
+            // Ova funkcija se izvršava nakon uspješnog GET /moj-profil zahtjeva.
+            MajstorService.getMojProfil(function (profile) {
+                MojProfilController.popuniFormu(profile);
+                $("#profileMessage").text("");
+                $("#profileForm :input").prop("disabled", false);
+            }, function (message, xhr) {
+                // GET /moj-profil vraća 404 ako prijavljeni majstor još nije kreirao svoj profil.
+                // To nije prepreka za unos: ostavljamo praznu formu i omogućavamo kreiranje prvog profila.
+                if (xhr.status === 404) {
+                    $("#profileMessage").text("Još nemate profil. Unesite svoje podatke i sačuvajte ih.");
+                    $("#profileForm :input").prop("disabled", false);
+                } else {
+                    // Kod ostalih grešaka ne prikazujemo stare podatke i ne omogućavamo čuvanje nepoznatog stanja.
+                    $("#profileMessage").text(message);
+                }
             });
+        }, function (message) {
+            // Ako nije moguće učitati gradove, ostavljamo formu onemogućenom i prikazujemo poruku.
+            $("#profileMessage").text(message);
+        });
+    },
 
-            // Kada postoje sve opcije, postavljamo value selecta na grad probnog profila kako bi taj grad bio označen.
-            citySelect.value = profile.grad;
-        }
+    popuniFormu: function (profile) {
+        // profile je JSON objekt koji je vratio backend. Ime i prezime su odvojena polja.
+        // val() postavlja sadržaj inputa, textarea elementa ili odabranu vrijednost selecta.
+        $("#firstName").val(profile.ime);
+        $("#lastName").val(profile.prezime);
+        $("#profilePhone").val(profile.telefon);
+        $("#description").val(profile.opis);
+        $("#profileCity").val(profile.grad_id);
+    },
 
-        // Tražimo formu ličnog profila. Pri submit događaju arrow funkcija prima e, zaustavlja slanje forme i prikazuje obavijest. Ne mijenja demo profil
-        // niti bazu.
-        const profileForm = document.getElementById("profileForm");
+    sacuvaj: function () {
+        // Iz forme čitamo vrijednosti i sastavljamo JS objekt s nazivima polja koje očekuje backend.
+        // Number() pretvara tekstualnu vrijednost odabranog option elementa u broj.
+        const podaci = {
+            ime: $("#firstName").val(),
+            prezime: $("#lastName").val(),
+            telefon: $("#profilePhone").val(),
+            opis: $("#description").val(),
+            grad_id: Number($("#profileCity").val())
+        };
 
-        if (profileForm) {
-            $(profileForm).off("submit").on("submit", e => {
-                e.preventDefault();
-                document.getElementById("profileMessage").textContent = "Promjene nisu sačuvane: ovo je statički prikaz za M1.";
-            });
-        }
+        // RestClient će ovaj objekt pretvoriti u JSON i dodati JWT u Authorization zaglavlje.
+        // Ne šaljemo korisnik_id ni id majstora. PUT /moj-profil koristi identitet iz JWT-a
+        // i na backendu odlučuje hoće li ažurirati postojeći profil ili kreirati prvi profil.
+        $("#profileForm :input").prop("disabled", true);
+        $("#profileMessage").text("Čuvanje profila...");
+        MajstorService.sacuvajMojProfil(podaci, function (profile) {
+            // Uspješan odgovor sadrži sačuvane podatke. Njima ponovo popunjavamo formu.
+            MojProfilController.popuniFormu(profile);
+            $("#profileMessage").text("Podaci profila su uspješno sačuvani.");
+            $("#profileForm :input").prop("disabled", false);
+        }, function (message) {
+            // Backend provjerava podatke. Pri grešci zadržavamo unos da ga korisnik može ispraviti.
+            $("#profileMessage").text(message);
+            $("#profileForm :input").prop("disabled", false);
+        });
     }
 };

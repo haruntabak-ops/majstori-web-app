@@ -128,18 +128,18 @@
 <!-- Demonstracijski nizovi se učitavaju prije funkcija koje ih koriste; category-tree.js sadrži zajedničke funkcije za stablo kategorija. -->
   <script src="js/demo-data.js"></script>
   <script src="js/category-tree.js"></script>
-<!-- Svaki fajl pages/ definiše JavaScript objekt i init() za jedan HTML view. Učitavamo ih prije app.js da objekti već postoje kada se registruju rute. -->
-  <script src="js/pages/pocetna-page.js"></script>
-  <script src="js/pages/pretraga-page.js"></script>
-  <script src="js/pages/profil-majstora-page.js"></script>
-  <script src="js/pages/prijava-page.js"></script>
-  <script src="js/pages/moj-profil-page.js"></script>
-  <script src="js/pages/moji-majstorluci-page.js"></script>
-  <script src="js/pages/promjena-lozinke-page.js"></script>
-  <script src="js/pages/korisnici-page.js"></script>
-  <script src="js/pages/kategorije-page.js"></script>
-  <script src="js/pages/gradovi-page.js"></script>
-  <script src="js/pages/odjava-page.js"></script>
+<!-- Svaki fajl controllers/ definiše JavaScript objekt i init() za jedan HTML view. Učitavamo ih prije app.js da objekti već postoje kada se registruju rute. -->
+  <script src="js/controllers/pocetna-controller.js"></script>
+  <script src="js/controllers/pretraga-controller.js"></script>
+  <script src="js/controllers/profil-majstora-controller.js"></script>
+  <script src="js/controllers/prijava-controller.js"></script>
+  <script src="js/controllers/moj-profil-controller.js"></script>
+  <script src="js/controllers/moji-majstorluci-controller.js"></script>
+  <script src="js/controllers/promjena-lozinke-controller.js"></script>
+  <script src="js/controllers/korisnici-controller.js"></script>
+  <script src="js/controllers/kategorije-controller.js"></script>
+  <script src="js/controllers/gradovi-controller.js"></script>
+  <script src="js/controllers/odjava-controller.js"></script>
 <!-- app.js ide posljednji jer koristi sve prethodne biblioteke, podatke i objekte stranica; registruje rute, priprema meni i pokreće SPApp. -->
   <script src="js/app.js"></script>
 </body>

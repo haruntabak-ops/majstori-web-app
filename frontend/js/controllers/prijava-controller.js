@@ -1,5 +1,5 @@
 // JavaScript objekt za views/prijava.html. U app.js registrujemo ovaj objekt uz naziv frontend stranice, tako da SPApp zna koji init() treba pozvati.
-const PrijavaPage = {
+const PrijavaController = {
     // Funkcija init() povezuje formu prijave s probnom porukom. Poziva je app.js unutar onReady pri svakom ulasku u ovaj SPApp prikaz. Ne prima parametre
     // niti vraća vrijednost.
     init: function () {

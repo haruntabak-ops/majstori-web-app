@@ -10,7 +10,7 @@ Struktura:
 - index.html: zajednički raspored, bočni meni, zaglavlje, ilustracija aplikacije i sekcije za SPApp prikaze.
 - views/: stvarni HTML sadržaj svake stranice.
 - js/app.js: SPApp navigacija, zajednički raspored i demo izbor uloge.
-- js/pages/: JavaScript funkcionalnosti pojedinačnih stranica.
+- js/controllers/: JavaScript funkcionalnosti pojedinačnih stranica.
 - js/demo-data.js: privremeni demonstracijski podaci.
 - js/category-tree.js: zajednička funkcionalnost prikaza stabla majstorluka.
 - js/lib/: jQuery i SPApp biblioteke.

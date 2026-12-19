@@ -1,5 +1,5 @@
 // JavaScript objekt za views/gradovi.html. U app.js registrujemo ovaj objekt uz naziv frontend stranice, tako da SPApp zna koji init() treba pozvati.
-const GradoviPage = {
+const GradoviController = {
     // Broj zahtjeva razlikuje aktuelnu pretragu od zastarjelih odgovora API-ja; povećava se pri novom ulasku i pri novoj pretrazi.
     requestNumber: 0,
 
@@ -42,7 +42,7 @@ const GradoviPage = {
         const newCityForm = document.getElementById("newCityForm");
 
         // Po povratku poništavamo stari rezultat i poruku, zatvaramo formu i označavamo sve stare API zahtjeve kao zastarjele.
-        GradoviPage.requestNumber++;
+        GradoviController.requestNumber++;
         newCityPanel.hidden = true;
         newCityForm.reset();
         document.getElementById("cityApiMessage").textContent = "";
@@ -57,8 +57,8 @@ const GradoviPage = {
                 const cityName = document.getElementById("newCityName").value.trim();
 
                 // Pamtimo broj ovog konkretnog zahtjeva kako odgovor starog zahtjeva ne bi prikazao zastarjelu lokaciju.
-                GradoviPage.requestNumber++;
-                const currentRequest = GradoviPage.requestNumber;
+                GradoviController.requestNumber++;
+                const currentRequest = GradoviController.requestNumber;
 
                 // Pronalazimo element za statusnu poruku i panel rezultata. Prije novog zahtjeva skrivamo stari rezultat, brišemo foundCity i korisniku javljamo da
                 // pretraga traje.
@@ -91,7 +91,7 @@ const GradoviPage = {
                     const places = await response.json();
 
                     // Ako je korisnik pokrenuo novi zahtjev ili otišao na drugi view, ne prikazujemo rezultate starog, sporijeg zahtjeva.
-                    if (currentRequest !== GradoviPage.requestNumber || location.hash !== "#gradovi") {
+                    if (currentRequest !== GradoviController.requestNumber || location.hash !== "#gradovi") {
                         return;
                     }
 
@@ -127,7 +127,7 @@ const GradoviPage = {
 
                     // Ako se pojavi greška u try dijelu, catch prima objekt err i ispisuje njegovu poruku, kako bi korisnik znao zašto lokacija nije prikazana.
                 } catch (err) {
-                    if (currentRequest !== GradoviPage.requestNumber || location.hash !== "#gradovi") {
+                    if (currentRequest !== GradoviController.requestNumber || location.hash !== "#gradovi") {
                         return;
                     }
 

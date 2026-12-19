@@ -1,4 +1,4 @@
-<!-- Ovaj HTML prikaz SPApp učitava u section gradovi, a GradoviPage.init() iz js/pages/gradovi-page.js priprema tabelu, formu i akcije. Dugme addCity otvara panel za unos. -->
+<!-- Ovaj HTML prikaz SPApp učitava u section gradovi, a GradoviController.init() iz js/controllers/gradovi-controller.js priprema tabelu, formu i akcije. Dugme addCity otvara panel za unos. -->
 <div class="page-heading"><div><p class="eyebrow">Administracija</p><h2>Gradovi</h2><p>Dodaj grad i provjeri njegove koordinate prije nego što ga uvrstiš na listu.</p></div><button class="button" id="addCity">＋ Dodaj grad</button></div>
 <div class="notice">Geokodiranje koristi Nominatim (OpenStreetMap). Potrebna je internet veza. U ovoj M1 demonstraciji gradovi se ne čuvaju trajno u bazi.</div>
 <!-- Panel je na početku hidden (skriven). newCityForm služi za unos naziva grada i pokreće Nominatim API preko submit događaja. Rezultat se ispisuje u cityApiMessage i skriveni cityCoordinates.

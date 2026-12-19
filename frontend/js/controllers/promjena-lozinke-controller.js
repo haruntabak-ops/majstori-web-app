@@ -1,6 +1,6 @@
 // JavaScript objekt za views/promjena-lozinke.html. U app.js registrujemo ovaj objekt uz naziv frontend stranice, tako da SPApp zna koji init() treba
 // pozvati.
-const PromjenaLozinkePage = {
+const PromjenaLozinkeController = {
     // Funkcija init() priprema događaj forme za demonstraciju promjene lozinke. Poziva je app.js unutar onReady pri svakom ulasku u ovaj SPApp prikaz. Ne
     // prima parametre niti vraća vrijednost.
     init: function () {

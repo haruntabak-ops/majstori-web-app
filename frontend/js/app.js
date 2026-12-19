@@ -20,20 +20,20 @@ if (!window.jQuery || typeof window.jQuery.spapp !== "function") {
     window.jQuery(document).ready(function ($) {
         // Objekt pages je spisak svih 11 frontend stranica. Ključ (npr. pocetna) mora biti jednak id-u section elementa iz index.html i dijelu linka nakon
         // znaka #.
-        // Za svaki ključ čuvamo title (naslov stranice) i page (JavaScript objekt iz js/pages/ koji ima funkciju init). Tako ne moramo pisati posebno
+        // Za svaki ključ čuvamo title (naslov stranice) i page (JavaScript objekt iz js/controllers/ koji ima funkciju init). Tako ne moramo pisati posebno
         // pravilo navigacije za svaku stranicu.
         const pages = {
-            "pocetna": { title: "Početna", page: PocetnaPage },
-            "pretraga": { title: "Pretraga majstora", page: PretragaPage },
-            "profil-majstora": { title: "Profil majstora", page: ProfilMajstoraPage },
-            "prijava": { title: "Prijava", page: PrijavaPage },
-            "moj-profil": { title: "Moj profil", page: MojProfilPage },
-            "moji-majstorluci": { title: "Moji majstorluci", page: MojiMajstorluciPage },
-            "promjena-lozinke": { title: "Promjena lozinke", page: PromjenaLozinkePage },
-            "korisnici": { title: "Korisnici", page: KorisniciPage },
-            "kategorije": { title: "Kategorije", page: KategorijePage },
-            "gradovi": { title: "Gradovi", page: GradoviPage },
-            "odjava": { title: "Odjava", page: OdjavaPage },
+            "pocetna": { title: "Početna", page: PocetnaController },
+            "pretraga": { title: "Pretraga majstora", page: PretragaController },
+            "profil-majstora": { title: "Profil majstora", page: ProfilMajstoraController },
+            "prijava": { title: "Prijava", page: PrijavaController },
+            "moj-profil": { title: "Moj profil", page: MojProfilController },
+            "moji-majstorluci": { title: "Moji majstorluci", page: MojiMajstorluciController },
+            "promjena-lozinke": { title: "Promjena lozinke", page: PromjenaLozinkeController },
+            "korisnici": { title: "Korisnici", page: KorisniciController },
+            "kategorije": { title: "Kategorije", page: KategorijeController },
+            "gradovi": { title: "Gradovi", page: GradoviController },
+            "odjava": { title: "Odjava", page: OdjavaController },
         };
 
         // Pronalazimo select za probni izbor uloge iz index.html. getElementById traži element prema njegovom id atributu; ako ga ne nađe, vraća null.

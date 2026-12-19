@@ -1,6 +1,6 @@
 // JavaScript objekt za views/kategorije.html. U app.js registrujemo ovaj objekt uz naziv frontend stranice, tako da SPApp zna koji init() treba
 // pozvati.
-const KategorijePage = {
+const KategorijeController = {
     // Funkcija init() crta administratorsko stablo i priprema akcije dodavanja, uređivanja, premještanja i brisanja kategorija. Poziva je app.js unutar
     // onReady pri svakom ulasku u ovaj SPApp prikaz. Ne prima parametre niti vraća vrijednost.
     init: function () {

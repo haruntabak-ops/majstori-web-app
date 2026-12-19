@@ -1,5 +1,5 @@
 // JavaScript objekt za views/pretraga.html. U app.js registrujemo ovaj objekt uz naziv frontend stranice, tako da SPApp zna koji init() treba pozvati.
-const PretragaPage = {
+const PretragaController = {
     // Funkcija init() popunjava gradove, prikazuje probne majstore, crta stablo i registruje slanje forme za pretragu. Poziva je app.js unutar onReady
     // pri svakom ulasku u ovaj SPApp prikaz. Ne prima parametre niti vraća vrijednost.
     init: function () {

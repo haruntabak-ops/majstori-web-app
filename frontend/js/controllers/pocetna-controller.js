@@ -1,5 +1,5 @@
 // JavaScript objekt za views/pocetna.html. U app.js registrujemo ovaj objekt uz naziv frontend stranice, tako da SPApp zna koji init() treba pozvati.
-const PocetnaPage = {
+const PocetnaController = {
     // Funkcija init() prikazuje probne statistike na početnoj stranici. Poziva je app.js unutar onReady pri svakom ulasku u ovaj SPApp prikaz. Ne prima
     // parametre niti vraća vrijednost.
     init: function () {

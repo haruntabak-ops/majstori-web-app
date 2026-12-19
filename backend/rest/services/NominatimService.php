@@ -69,7 +69,7 @@ class NominatimService
         }
         // Provjeravamo da je Nominatim zaista vratio brojčane koordinate.
         if (!isset($grad['lat'], $grad['lon']) || !is_numeric($grad['lat']) || !is_numeric($grad['lon'])) {
-            Logger::error('EXTERNAL API Nominatim je vratio nepotpun rezultat bez koordinata.');
+            Logger::error('EXTERNAL API Nominatim je vratio nepotpun rezultat bez koordinata.', true);
             throw new ExternalServiceException(self::UNAVAILABLE);
         }
 
@@ -115,22 +115,22 @@ class NominatimService
         $ms = round((microtime(true) - $start) * 1000);
 
         // Bilježimo svaki izvršeni vanjski HTTP poziv, bez URL parametara.
-        Logger::info("EXTERNAL API Nominatim HTTP $status {$ms}ms");
+        Logger::info("EXTERNAL API Nominatim HTTP $status {$ms}ms", true);
 
         // Mrežna greška ili istek vremena se pretvara u razumljivu servisnu grešku.
         if ($body === false) {
-            Logger::error("EXTERNAL API Nominatim poziv nije uspio: $greska");
+            Logger::error("EXTERNAL API Nominatim poziv nije uspio: $greska", true);
             throw new ExternalServiceException(self::UNAVAILABLE);
         }
         // Provjeravamo da je vanjski server vratio uspješan HTTP status 200.
         if ($status !== 200) {
-            Logger::error("EXTERNAL API Nominatim je vratio HTTP status $status");
+            Logger::error("EXTERNAL API Nominatim je vratio HTTP status $status", true);
             throw new ExternalServiceException(self::UNAVAILABLE);
         }
         // Nakon uspješnog odgovora pokušavamo pročitati JSON kao PHP niz.
         $podaci = json_decode($body, true);
         if (!is_array($podaci)) {
-            Logger::error('EXTERNAL API Nominatim je vratio neispravan JSON.');
+            Logger::error('EXTERNAL API Nominatim je vratio neispravan JSON.', true);
             throw new ExternalServiceException(self::UNAVAILABLE);
         }
         return $podaci;

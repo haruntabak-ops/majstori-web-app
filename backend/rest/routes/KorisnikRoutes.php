@@ -34,7 +34,9 @@ Flight::route('GET /admin/korisnici/@id:[0-9]+', function ($id) {
 Flight::route('POST /admin/korisnici', function () {
     // Rute ne hashiraju lozinku – običnu lozinku provjerava i pretvara u hash KorisnikService.
     $data = Flight::request()->data->getData();
-    Flight::json(Flight::korisnik_service()->add($data), 201);
+    // ID prijavljenog administratora prosljeđujemo servisu samo radi logiranja.
+    $admin_id = Flight::get('user')['id'];
+    Flight::json(Flight::korisnik_service()->add($data, $admin_id), 201);
 })->addMiddleware([new AuthMiddleware(), new RoleMiddleware([Roles::ADMIN])]);
 
 /**
@@ -44,7 +46,9 @@ Flight::route('POST /admin/korisnici', function () {
  */
 Flight::route('PUT /admin/korisnici/@id:[0-9]+', function ($id) {
     $data = Flight::request()->data->getData();
-    Flight::json(Flight::korisnik_service()->update($data, $id));
+    // ID administratora čitamo iz podataka koje je AuthMiddleware već provjerio.
+    $admin_id = Flight::get('user')['id'];
+    Flight::json(Flight::korisnik_service()->update($data, $id, $admin_id));
 })->addMiddleware([new AuthMiddleware(), new RoleMiddleware([Roles::ADMIN])]);
 
 /**

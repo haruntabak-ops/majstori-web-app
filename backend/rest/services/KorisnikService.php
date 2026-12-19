@@ -151,14 +151,14 @@ class KorisnikService extends BaseService
      * pretvara u bcrypt hash, pa DAO-u šalje samo hash. Nakon upisa vraća korisnika bez osjetljivog podatka (P001, P002). Profil
      * majstora se ovdje ne kreira.
      *
-     * Ulaz: $korisnik – email, lozinka i opcionalna uloga.
+     * Ulaz: $korisnik – email, lozinka i opcionalna uloga; $admin_id – ID administratora za log.
      * Izlaz: Novokreirani korisnik bez lozinka_hash ili izuzetak za neispravne podatke.
      *
      * Povezana poslovna pravila:
      *   P001 – U početnoj verziji administrator kreira račune majstora s jedinstvenim e-mailom.
      *   P002 – Majstor se kasnije prijavljuje dodijeljenim podacima.
      */
-    public function add($korisnik)
+    public function add($korisnik, $admin_id = null)
     {
         if (!is_array($korisnik)) {
             throw new ValidationException('Podaci korisnika moraju biti objekt.');
@@ -179,8 +179,10 @@ class KorisnikService extends BaseService
         ]);
         // Korisniku vraćamo podatke bez hash vrijednosti.
         $racun = $this->get_by_id($novi['id']);
-        // Registraciju kod nas obavlja administrator kroz POST /admin/korisnici.
-        Logger::info("REGISTER user={$racun['id']} role={$racun['uloga']}");
+        // Namjenski zapis pokazuje ko je kreirao račun, ID novog računa i njegovu ulogu.
+        // Ako se servis pozove direktno, bez administratora iz rute, njegov ID označavamo crticom.
+        $admin_oznaka = $admin_id ?? '-';
+        Logger::info("REGISTER admin_user=$admin_oznaka created user={$racun['id']} role={$racun['uloga']}", true);
         return $racun;
     }
 
@@ -191,10 +193,10 @@ class KorisnikService extends BaseService
      * Lozinku ažurira samo ako je poslata nova neprazna vrijednost, i tada je pretvara u bcrypt hash. DAO-u nikad ne predaje
      * uneseni lozinka_hash.
      *
-     * Ulaz: $korisnik – polja izmjene; $id – ID korisničkog računa.
+     * Ulaz: $korisnik – polja izmjene; $id – ID korisničkog računa; $admin_id – ID administratora za log.
      * Izlaz: Ažurirani korisnik bez hash vrijednosti ili odgovarajući izuzetak.
      */
-    public function update($korisnik, $id)
+    public function update($korisnik, $id, $admin_id = null)
     {
         // Pronalazimo postojeći račun i prijavljujemo 404 ako ga nema.
         $postojeci = $this->dao->get_by_id($id);
@@ -217,7 +219,29 @@ class KorisnikService extends BaseService
         }
         // DAO dobija samo email/ulogu i eventualno novi hash, nikad običnu lozinku.
         $this->dao->update($upis, $id);
-        return $this->get_by_id($id);
+        $racun = $this->get_by_id($id);
+
+        // Nakon uspješnog upisa upoređujemo stare i nove podatke.
+        // U log idu samo nazivi promijenjenih polja, ne i njihove vrijednosti.
+        $promijenjena_polja = [];
+        if ($racun['email'] !== $postojeci['email']) {
+            $promijenjena_polja[] = 'email';
+        }
+        // Ako je upisan novi hash, administrator je zadao lozinku.
+        if (isset($upis['lozinka_hash'])) {
+            $promijenjena_polja[] = 'password';
+        }
+        if ($racun['uloga'] !== $postojeci['uloga']) {
+            $promijenjena_polja[] = 'role';
+        }
+
+        // Ako nije bilo promjena, ostaje samo standardni zapis poziva rute.
+        if (count($promijenjena_polja) > 0) {
+            $polja = implode(',', $promijenjena_polja);
+            $admin_oznaka = $admin_id ?? '-';
+            Logger::info("USER UPDATED admin_user=$admin_oznaka changed fields=$polja for user=$id", true);
+        }
+        return $racun;
     }
 
     /**
@@ -246,7 +270,10 @@ class KorisnikService extends BaseService
         Validator::password($nova_lozinka, 'nova_lozinka');
         // Tek poslije provjere spremamo bcrypt hash nove lozinke.
         $this->dao->update(['lozinka_hash' => password_hash($nova_lozinka, PASSWORD_BCRYPT)], $korisnik_id);
-        return $this->get_by_id($korisnik_id);
+        $racun = $this->get_by_id($korisnik_id);
+        // Bilježimo uspješnu promjenu vlastite lozinke, bez lozinke ili njenog hasha.
+        Logger::info("PASSWORD CHANGED user={$racun['id']} role={$racun['uloga']}", true);
+        return $racun;
     }
 
     /**

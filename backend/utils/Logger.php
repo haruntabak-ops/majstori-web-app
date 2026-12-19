@@ -8,14 +8,18 @@ class Logger
     const INFO_FILE = __DIR__ . '/../logs/info.log';
     const ERROR_FILE = __DIR__ . '/../logs/error.log';
 
-    public static function info($message)
+    // Drugi parametar označava namjenski zapis (npr. uspješnu prijavu).
+    // Ako ga ne navedemo, zapis ostaje u standardnom obliku kao i ranije.
+    public static function info($message, $namjenski = false)
     {
-        self::write(self::INFO_FILE, 'INFO', $message);
+        self::write(self::INFO_FILE, $namjenski ? '*** INFO' : 'INFO', $message);
     }
 
-    public static function error($message)
+    // Isti način označavanja koristimo za namjenske zapise o greškama.
+    // Middleware i dalje poziva metodu bez drugog parametra.
+    public static function error($message, $namjenski = false)
     {
-        self::write(self::ERROR_FILE, 'ERROR', $message);
+        self::write(self::ERROR_FILE, $namjenski ? '*** ERROR' : 'ERROR', $message);
     }
 
     private static function write($file, $level, $message)

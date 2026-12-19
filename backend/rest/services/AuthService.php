@@ -39,13 +39,13 @@ class AuthService
             $korisnik = $this->korisnik_service->provjeri_prijavu($data['email'], $data['lozinka']);
         } catch (UnauthorizedException $e) {
             // Ne zapisujemo email, lozinku ni druge podatke neuspješne prijave.
-            Logger::error('LOGIN FAILED');
+            Logger::error('LOGIN FAILED', true);
             throw $e;
         }
 
         // Uspješna prijava se bilježi tek nakon izdavanja tokena.
         $token = $this->create_token($korisnik);
-        Logger::info("LOGIN user={$korisnik['id']} role={$korisnik['uloga']}");
+        Logger::info("LOGIN user={$korisnik['id']} role={$korisnik['uloga']}", true);
         return ['user' => $korisnik, 'token' => $token];
     }
 

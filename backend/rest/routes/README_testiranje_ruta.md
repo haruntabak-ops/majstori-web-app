@@ -1,6 +1,8 @@
 # Testiranje REST ruta prije Swaggera — MajstoriWebApp (M3)
 
-Prije uvođenja Swaggera ručno je testiran **dio REST ruta** preko PowerShella i browsera. 
+Prije uvođenja Swaggera ručno je testiran **dio REST ruta** preko PowerShella i browsera.
+
+> Napomena (M4): primjeri ispod dokumentuju tadašnje M3 testiranje. Za aktuelne rute, JWT zaštitu i prava pristupa koristiti [M4 dokument](../../../docs/M4_AUTENTIFIKACIJA_I_AUTORIZACIJA.md), a za testiranje zaštićenih ruta Swagger UI uz JWT token odgovarajuće uloge. Stari primjeri nisu izmijenjeni.
 
 Potpunije testiranje **servisnog sloja** prethodno je obavljeno PHP testnim fajlovima u `backend/rest/services/`, a rezultati su sačuvani u istoj mapi:
 

@@ -15,6 +15,7 @@ class MajstorKategorijaPaths
 {
     #[OA\Get(
         path: '/admin/majstor-kategorije',
+        security: [['bearerAuth' => []]],
         tags: ['majstor-kategorije'],
         summary: 'Dohvat svih veza majstor–kategorija',
         description: "**Svrha:** Dohvata sve direktno spremljene veze između profila majstora i kategorija.\n\n" .
@@ -22,6 +23,16 @@ class MajstorKategorijaPaths
             "sve nadređene kategorije izvedene iz stabla.\n\n" .
             "**Rezultat:** HTTP 200 i JSON niz veza.",
         responses: [
+            new OA\Response(
+                response: 401,
+                description: 'Nedostajući, neispravan ili istekao JWT token',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Potreban je administratorski pristup',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
             new OA\Response(
                 response: 200,
                 description: 'Niz rezultata',
@@ -68,6 +79,7 @@ class MajstorKategorijaPaths
 
     #[OA\Get(
         path: '/admin/majstor-kategorije/kategorija/{id}',
+        security: [['bearerAuth' => []]],
         tags: ['majstor-kategorije'],
         summary: 'Dohvat veza prema kategoriji',
         description: "**Svrha:** Prikazuje sve direktne veze majstora s jednom zadatom kategorijom.\n\n" .
@@ -88,6 +100,16 @@ class MajstorKategorijaPaths
         ],
         responses: [
             new OA\Response(
+                response: 401,
+                description: 'Nedostajući, neispravan ili istekao JWT token',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Potreban je administratorski pristup',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
                 response: 200,
                 description: 'Niz rezultata',
                 content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/MajstorKategorija'))
@@ -103,6 +125,7 @@ class MajstorKategorijaPaths
 
     #[OA\Get(
         path: '/admin/majstor-kategorije/{majstor_id}/{kategorija_id}',
+        security: [['bearerAuth' => []]],
         tags: ['majstor-kategorije'],
         summary: 'Dohvat jedne veze majstor–kategorija',
         description: "**Svrha:** Provjerava postoji li tačno jedna veza između određenog majstora i kategorije.\n\n" .
@@ -129,6 +152,16 @@ class MajstorKategorijaPaths
         ],
         responses: [
             new OA\Response(
+                response: 401,
+                description: 'Nedostajući, neispravan ili istekao JWT token',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Potreban je administratorski pristup',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
                 response: 200,
                 description: 'Odgovor',
                 content: new OA\JsonContent(ref: '#/components/schemas/MajstorKategorija')
@@ -149,6 +182,7 @@ class MajstorKategorijaPaths
 
     #[OA\Post(
         path: '/admin/majstor-kategorije',
+        security: [['bearerAuth' => []]],
         tags: ['majstor-kategorije'],
         summary: 'Dodavanje veze majstor–kategorija',
         description: "**Svrha:** Dodaje jednu direktnu kategoriju (majstorluk) postojećem profilu majstora.\n\n" .
@@ -166,6 +200,16 @@ class MajstorKategorijaPaths
         ),
         responses: [
             new OA\Response(
+                response: 401,
+                description: 'Nedostajući, neispravan ili istekao JWT token',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Potreban je administratorski pristup',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
                 response: 201,
                 description: 'Kreirani zapis',
                 content: new OA\JsonContent(ref: '#/components/schemas/MajstorKategorija')
@@ -181,6 +225,7 @@ class MajstorKategorijaPaths
 
     #[OA\Put(
         path: '/admin/majstori/{majstor_id}/majstorluci',
+        security: [['bearerAuth' => []]],
         tags: ['majstor-kategorije'],
         summary: 'Zamjena svih direktnih majstorluka',
         description: "**Svrha:** Zamjenjuje KOMPLETAN izbor direktnih majstorluka jednog majstora.\n\n" .
@@ -211,6 +256,16 @@ class MajstorKategorijaPaths
         ),
         responses: [
             new OA\Response(
+                response: 401,
+                description: 'Nedostajući, neispravan ili istekao JWT token',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Potreban je administratorski pristup',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
                 response: 200,
                 description: 'Niz rezultata',
                 content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/MajstorKategorija'))
@@ -226,6 +281,7 @@ class MajstorKategorijaPaths
 
     #[OA\Delete(
         path: '/admin/majstor-kategorije/{majstor_id}/{kategorija_id}',
+        security: [['bearerAuth' => []]],
         tags: ['majstor-kategorije'],
         summary: 'Brisanje jedne veze majstor–kategorija',
         description: "**Svrha:** Briše samo jednu postojeću vezu majstor–kategorija (jedan majstorluk iz izbora).\n\n" .
@@ -256,6 +312,16 @@ class MajstorKategorijaPaths
         ],
         responses: [
             new OA\Response(
+                response: 401,
+                description: 'Nedostajući, neispravan ili istekao JWT token',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Potreban je administratorski pristup',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
                 response: 200,
                 description: 'Poruka o uspjehu',
                 content: new OA\JsonContent(ref: '#/components/schemas/Message')
@@ -273,5 +339,49 @@ class MajstorKategorijaPaths
         ]
     )]
     public function deleteMajstorKategorijaByKeys() {}
+
+    #[OA\Get(
+        path: '/moji-majstorluci',
+        tags: ['majstor-kategorije'],
+        summary: 'Dohvat vlastitih majstorluka',
+        description: 'Potreban je JWT korisnika uloge majstor. Vraćaju se samo direktne veze njegovog profila.',
+        security: [['bearerAuth' => []]],
+        responses: [
+            new OA\Response(response: 200, description: 'Direktno odabrane kategorije',
+                content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/MajstorKategorija'))),
+            new OA\Response(response: 401, description: 'Nedostajući, neispravan ili istekao JWT token',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Potreban je pristup majstora',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 404, description: 'Korisnik još nema profil majstora',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error'))
+        ]
+    )]
+    public function getMojiMajstorluci() {}
+
+    #[OA\Put(
+        path: '/moji-majstorluci',
+        tags: ['majstor-kategorije'],
+        summary: 'Spremanje vlastitih majstorluka',
+        description: 'Potreban je JWT korisnika uloge majstor. Šalje se kompletna lista direktno odabranih kategorija. Prazna lista uklanja sve veze vlastitog profila.',
+        security: [['bearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(ref: '#/components/schemas/IzborMajstorlukaInput')
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Konačna lista direktnih veza',
+                content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/MajstorKategorija'))),
+            new OA\Response(response: 400, description: 'Neispravan izbor kategorija',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 401, description: 'Nedostajući, neispravan ili istekao JWT token',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Potreban je pristup majstora',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 404, description: 'Korisnik još nema profil majstora',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error'))
+        ]
+    )]
+    public function putMojiMajstorluci() {}
 
 }

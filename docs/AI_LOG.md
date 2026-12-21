@@ -114,3 +114,40 @@
 - Implementirano je **32 REST endpointa** organizovana u osam PHP fajlova u `backend/rest/routes/`. Dio ruta ručno je provjeren kroz browser i PowerShell, uključujući pretrage 7a, 7b i 7c te dodavanje i brisanje probnog grada. Komande i URL-ovi dokumentovani su u `backend/rest/routes/README_testiranje_ruta.md`.
 - Pripremljena je Swagger/OpenAPI dokumentacija (v1) u `backend/public/v1/docs/`. Dokumentacija i odabrane REST rute provjerene su kroz Swagger UI.
 - Povezivanje postojećeg frontenda s REST API-jem, JWT autentifikacija i zaštita administratorskih ruta ostaju za narednu fazu.
+
+## Milestone 4 – Autentifikacija, autorizacija, middleware, logiranje i povezani frontend
+
+**AI alati korišteni:** ChatGPT – pomoć pri reorganizaciji frontenda, implementaciji JWT autentifikacije i autorizacije, middlewarea i logiranja, povezivanju frontend funkcionalnosti s REST API-jem, usklađivanju poslovnih pravila, Swagger dokumentacije i završnoj doradi dokumentacije. Prijedlozi su pregledani i prilagođavani postojećem kodu, zahtjevima predmeta i pristupu iz pokazne aplikacije **Campus Events App (Week 11)**.
+
+### Najvažniji zahtjevi upućeni AI alatu
+
+- Reorganizovati JavaScript kod po stranicama (`controllers`) i primijeniti jQuery SPApp po uzoru na pokaznu aplikaciju, uz zadržavanje postojećeg izgleda, funkcionalnosti i razumljivih komentara.
+- Implementirati inicijalnu verziju JWT autentifikacije i autorizacije prema ulogama, koristeći već implementiranu provjeru lozinke, postojeći servisni sloj i konfiguraciju. Predložiti način zaštite pristupa vlastitom profilu i majstorlucima na osnovu provjerenog tokena.
+- Implementirati inicijalnu verziju dodatnog middlewarea za logiranje zahtjeva i centralnu obradu grešaka te info i error logova prema zahtjevima predmeta. Predložiti naknadne dopune radi preciznijeg i razumljivijeg evidentiranja pojedinačnih događaja, bez pohranjivanja osjetljivih podataka.
+- Implementirati inicijalno povezivanje javnog dijela, privatnog dijela majstora i administratorskog dijela s backendom, postepeno po funkcionalnim cjelinama. Ponovo koristiti postojeće rute i servise gdje god je moguće, zamijeniti demonstracijske podatke stvarnim API odgovorima i prilagoditi navigaciju korisničkim ulogama.
+- Predložiti i implementirati dopune administratorskih funkcionalnosti za upravljanje računima, kategorijama i gradovima u skladu s naknadno preciziranim poslovnim pravilima. Prilagoditi pozivanje Nominatim API-ja preko backenda uz zadržavanje potvrde lokacije na mapi prije upisa.
+- Pripremiti prijedloge dopuna Swagger/OpenAPI dokumentacije, mapiranja implementiranih REST ruta prema korisničkim ulogama i usklađivanja projektne dokumentacije, uz zadržavanje ranijih milestone zapisa.
+
+### Slučajevi u kojima je AI predložio pogrešno ili nepotpuno rješenje
+
+1. **SPA navigacija nije bila usklađena s pokaznim primjerom.**  
+   **Šta je bilo problematično:** Ranije je korištena posebna JavaScript klasa za SPA navigaciju. Iako je ostvarivala navigaciju bez učitavanja cijele stranice, nije pratila način rada s jQuery SPApp dodatkom iz pokazne aplikacije.  
+   **Kako je problem prepoznat:** Prilikom pripreme M4 upoređen je postojeći kod frontenda s pokaznim primjerima i zatraženo je usklađivanje pristupa.  
+   **Kako je ispravljeno:** Ranija klasa zamijenjena je SPApp dodatkom. Zadržani su postojeći HTML prikazi i navigacija kroz hash, a logika pojedinačnih prikaza organizovana je u controller fajlovima i inicijalizuje se pri otvaranju odgovarajuće stranice.
+
+2. **Prva prilagodba REST ruta iz M3 nije obuhvatila privatne rute za majstora.**  
+   **Šta je bilo nepotpuno:** Prvobitna prilagodba fokusirala se na zaštitu postojećih ruta, ali nije osigurala namjenske rute kroz koje prijavljeni majstor može učitati, kreirati i ažurirati vlastiti profil te pregledati i mijenjati vlastite majstorluke.  
+   **Kako je problem prepoznat:** Poređenjem s funkcionalnostima frontenda i planom ruta uočeno je da samo javne i administratorske CRUD rute nisu dovoljne za privatni dio majstora. Nije prihvatljivo prepustiti određivanje vlasnika profila klijentu niti koristiti administratorske rute za te funkcionalnosti.  
+   **Kako je ispravljeno:** Dodane su GET i PUT rute `/moj-profil` i `/moji-majstorluci`, zaštićene JWT autentifikacijom i ulogom majstora. Identitet korisnika uzima se iz provjerenog tokena, a postojeće servisne i DAO metode ponovo se koriste, uz namjenske metode za vlastite podatke. Zadržane su javne GET rute za gradove i kategorije bez njihovog dupliciranja.
+
+3. **Početno logiranje nije pružalo dovoljno precizne zapise o pojedinim događajima.**  
+   **Šta je bilo nepotpuno:** Standardni zapis zahtjeva pokazuje HTTP metodu, rutu i status, ali sam po sebi nije dovoljan da se jasno razlikuju uspješna prijava, registracija, izmjena računa, reset lozinke, brisanje računa ili promjena vlastite lozinke. Bilo je potrebno preciznije razlikovati i pozive vanjskog API-ja i njegove greške.  
+   **Kako je problem prepoznat:** Tokom pregleda i testiranja logova zatraženo je ujednačavanje namjenskih zapisa, naročito radi razumljivijeg praćenja događaja pri demonstraciji aplikacije.  
+   **Kako je ispravljeno:** Zadržani su standardni middleware zapisi za HTTP zahtjeve, a namjenski zapisi ujednačeni su oznakama `*** INFO` i `*** ERROR`. Dopunjeni su zapisi o kreiranju računa (ID administratora, ID i uloga novog korisnika), izmjeni e-maila/resetu lozinke ili promjeni uloge kroz REST API (ID-evi i samo nazivi izmijenjenih polja), brisanju računa, promjeni vlastite lozinke, uspješnoj i neuspješnoj prijavi te vanjskom API-ju (status, trajanje i greške). Lozinke, hashovi i tokeni ne pohranjuju se u logove.
+
+### Rezultat provjere
+
+- Uvedena je JWT autentifikacija, autorizacija prema ulogama, middleware za logiranje i obradu grešaka te Swagger podrška za Bearer token. Zaštićene i javne rute i njihova prava pristupa dokumentovana su u `docs/M4_AUTENTIFIKACIJA_I_AUTORIZACIJA.md`.
+- Postepeno su povezani javni, majstorski i administratorski frontend. Nakon dorada ručno su provjeravane funkcionalnosti prijave, rada majstora i administracije, korištenja vanjskog API-ja i statusnih poruka. Ručnim testiranjem potvrđeno je da aplikacija radi, uključujući otvaranje na mobitelu preko lokalne mreže.
+- Logiranje je dopunjavano tokom razvoja, a testovi servisnog sloja prilagođeni izmijenjenim poslovnim pravilima. Ranije M3 rezultate ne predstavljamo kao rezultate novog izvršavanja M4 testova.
+- Preostali zahtjevi M5, uključujući završne frontend validacije i objavu aplikacije, nisu predmet ovog milestonea.

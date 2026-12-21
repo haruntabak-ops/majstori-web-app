@@ -1,6 +1,6 @@
 # MajstoriWebApp — plan povezivanja frontenda, REST ruta, servisa i DAO sloja
 
-**Status:** plan povezivanja za naredne milestonee; REST rute i servisi tek slijede.  
+**Status:** prvobitni plan povezivanja iz M2, zadržan kao dokument planiranja. Za stvarno implementirano stanje M4 i prava pristupa koristiti [M4_AUTENTIFIKACIJA_I_AUTORIZACIJA.md](M4_AUTENTIFIKACIJA_I_AUTORIZACIJA.md).  
 **Polazište:** postojeći milestone1 frontend i funkcionalnosti iz projektne dokumentacije  
 **Pristup:** **uloga → stranica → funkcionalnost → REST ruta → servis → postojeći DAO → komentar**.
 

@@ -4,9 +4,9 @@
  *
  * Javne GET rute služe za prikaz gradova u pretrazi i izbor lokacije profila majstora.
  * Administratorske rute služe za CRUD. Postojeći frontend nudi dodavanje grada tek poslije provjere lokacije na karti (P009, V004),
- * ali M3 zahtijeva i PUT/DELETE operacije. GradService odbija izmjenu ili brisanje grada koji već koriste profili majstora.
+ * a u M4 omogućava i izmjenu naziva te brisanje grada koji se ne koristi u profilima majstora.
  *
- * PUT i DELETE nisu predviđeni kao dugmad u administratorskom GUI-ju (P010). U M4 ćemo /admin rute zaštititi autorizacijom.
+ * Sve /admin rute štitimo autentikacijom i autorizacijom.
  * Swagger opise ovih ruta dodat ćemo u backend/public/v1/docs/paths/GradPaths.php.
  */
 
@@ -37,24 +37,24 @@ Flight::route('POST /admin/gradovi', function () {
     // Tijelo HTTP zahtjeva pretvaramo u PHP niz i prosljeđujemo servisu; ovdje nema SQL-a ni validacije.
     $data = Flight::request()->data->getData();
     Flight::json(Flight::grad_service()->add($data), 201);
-});
+})->addMiddleware([new AuthMiddleware(), new RoleMiddleware([Roles::ADMIN])]);
 
 /**
- * PUT /admin/gradovi/{id} – mijenja naziv ili koordinate postojećeg grada.
- * Ulaz: ID u URL-u i JSON polja koja mijenjamo. Izlaz: ažurirani grad (200) ili greška 400/404/409.
- * GradService odbija promjenu lokacije koja se već koristi na profilima majstora; GUI ovu radnju ne nudi (P010).
+ * PUT /admin/gradovi/{id} – mijenja isključivo naziv postojećeg grada.
+ * Ulaz: ID u URL-u i JSON s nazivom. Izlaz: ažurirani grad (200) ili greška 400/404.
+ * GradService odbija slanje koordinata; naziv se može izmijeniti bez promjene lokacije ili ID-a grada.
  */
 Flight::route('PUT /admin/gradovi/@id:[0-9]+', function ($id) {
     $data = Flight::request()->data->getData();
     Flight::json(Flight::grad_service()->update($data, $id));
-});
+})->addMiddleware([new AuthMiddleware(), new RoleMiddleware([Roles::ADMIN])]);
 
 /**
  * DELETE /admin/gradovi/{id} – briše grad samo ako ga ne koristi nijedan profil majstora.
  * Ulaz: ID grada. Izlaz: poruka o uspjehu (200) ili greška 404/409.
- * Provjeru povezanosti s majstorima radi GradService, a ne ruta; GUI brisanje ne nudi (P010).
+ * Provjeru povezanosti s majstorima radi GradService, a ne ruta.
  */
 Flight::route('DELETE /admin/gradovi/@id:[0-9]+', function ($id) {
     Flight::grad_service()->delete($id);
     Flight::json(['message' => 'Grad je obrisan.']);
-});
+})->addMiddleware([new AuthMiddleware(), new RoleMiddleware([Roles::ADMIN])]);

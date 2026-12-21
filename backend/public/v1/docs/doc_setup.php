@@ -12,6 +12,16 @@ use OpenApi\Attributes as OA;
     version: '1.0'
 )]
 #[OA\Server(url: API_BASE_URL, description: 'Trenutni server')]
+// Za zaštićene rute: prijava -> kopiranje tokena -> dugme Authorize u Swaggeru.
+#[OA\SecurityScheme(securityScheme: 'bearerAuth', type: 'http', scheme: 'bearer', bearerFormat: 'JWT')]
+#[OA\Schema(
+    schema: 'AuthResponse',
+    properties: [
+        new OA\Property(property: 'user', ref: '#/components/schemas/Korisnik'),
+        new OA\Property(property: 'token', type: 'string',
+            description: 'JWT token za Authorization: Bearer zahtjeve.')
+    ]
+)]
 
 /* Zajednički odgovori */
 #[OA\Schema(
@@ -41,11 +51,10 @@ use OpenApi\Attributes as OA;
 )]
 #[OA\Schema(
     schema: 'GradUpdateInput',
-    description: 'Pri izmjeni se šalju samo polja koja se mijenjaju.',
+    description: 'Dozvoljena je samo izmjena naziva. Koordinate ostaju nepromijenjene.',
+    required: ['naziv'],
     properties: [
-        new OA\Property(property: 'naziv', type: 'string', example: 'Test grad Y'),
-        new OA\Property(property: 'latitude', type: 'number', minimum: -90, maximum: 90, example: 6),
-        new OA\Property(property: 'longitude', type: 'number', minimum: -180, maximum: 180, example: 7)
+        new OA\Property(property: 'naziv', type: 'string', example: 'Test grad Y')
     ]
 )]
 #[OA\Schema(

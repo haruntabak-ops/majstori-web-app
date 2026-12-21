@@ -14,7 +14,8 @@ Prije rada na odgovarajućem dijelu aplikacije, koristi postojeću projektnu dok
 - `docs/AI_LOG.md` – evidencija korištenja AI alata i relevantnih primjera tokom razvoja.
 - `radna-dokumentacija/` – pomoćne bilješke i radni materijali; koristi ih kao dodatni kontekst, a ne kao zamjenu za usvojenu projektnu dokumentaciju.
 - `database/majstori_web_app.sql` – SQL skripta za kreiranje baze i početne testne podatke.
-- `docs/FRONTEND_API_PLAN.md` – plan povezivanja funkcionalnosti frontenda s REST rutama, servisima i DAO metodama; koristiti kao referencu u narednim milestoneima.
+- `docs/FRONTEND_API_PLAN.md` – prvobitni plan povezivanja funkcionalnosti frontenda s REST rutama, servisima i DAO metodama.
+- `docs/M4_AUTENTIFIKACIJA_I_AUTORIZACIJA.md` – stvarno implementirano mapiranje frontend funkcionalnosti na REST rute, prava pristupa po ulogama i dodatne demonstracijske CRUD rute; koristiti za trenutno stanje.
 
 Ako se dokumenti razlikuju ili nešto nije jasno, nemoj samostalno izmišljati pravilo. Navedi neslaganje i zatraži pojašnjenje kada je potrebno.
 
@@ -22,15 +23,16 @@ Ako se dokumenti razlikuju ili nešto nije jasno, nemoj samostalno izmišljati p
 
 ### Frontend
 - HTML5, CSS3 i JavaScript.
-- jQuery 3 za postojeću SPA navigaciju i AJAX zahtjeve.
+- jQuery 3 i jQuery SPApp za SPA navigaciju te AJAX zahtjevi preko frontend servisa i `RestClient`.
 - Koristi postojeći CSS. **Bootstrap se ne koristi.**
 - Ne uvodi nove biblioteke ili frameworke bez prethodnog dogovora.
 
 ### Backend
-- PHP 8.2+, FlightPHP 3, PDO i MySQL 8 prema planiranom tehnološkom stacku.
+- PHP 8.4.1+ (prema trenutno zaključanim Composer zavisnostima), FlightPHP 3, PDO i MySQL 8 prema planiranom tehnološkom stacku.
 - DAO sloj implementiran je u M2, a servisni sloj i REST API u M3.
-- Composer za upravljanje PHP bibliotekama (FlightPHP i swagger-php).
+- Composer za upravljanje PHP bibliotekama (FlightPHP, swagger-php i firebase/php-jwt).
 - Swagger/OpenAPI za dokumentovanje i testiranje REST API-ja.
+- JWT autentifikacija i autorizacija prema ulozi; middleware za logiranje zahtjeva i obradu grešaka.
 - Prije implementacije provjeri postojeće profesorove primjere, trenutni kod i `composer.json`.
 
 ## 4. Struktura projekta
@@ -39,44 +41,65 @@ Ako se dokumenti razlikuju ili nešto nije jasno, nemoj samostalno izmišljati p
 MajstoriWebApp/
 ├── frontend/                       # frontend aplikacije (SPA)
 │   ├── assets/
-│   │   └── img/                    # folder za slike (trenutno README.txt)
+│   │   └── img/                    # folder za slike
 │   ├── css/
-│   │   └── style.css               # stilovi i responzivni izgled
+│   │   ├── style.css               # stilovi i responzivni izgled
+│   │   └── spapp.css               # stilovi SPApp navigacije
 │   ├── js/
-│   │   └── app.js                  # SPA navigacija i JavaScript logika
+│   │   ├── app.js                  # SPA navigacija i meni prema ulozi
+│   │   ├── auth.js                 # upravljanje JWT-om i podacima korisnika
+│   │   ├── config.js               # frontend konfiguracija
+│   │   ├── rest-client.js          # zajednički AJAX zahtjevi prema REST API-ju
+│   │   ├── category-tree.js        # prikaz hijerarhijskog stabla kategorija
+│   │   ├── controllers/            # logika pojedinačnih prikaza
+│   │   ├── services/               # komunikacija s REST API-jem
+│   │   └── lib/                    # jQuery i SPApp
 │   ├── views/                      # HTML prikazi pojedinačnih ekrana
-│   ├── index.html                  # početna HTML stranica
-│   └── README.txt                  # dodatne informacije o frontendu
+│   └── index.html                  # početna HTML stranica
 ├── backend/                        # PHP backend i REST API
 │   ├── config/
 │   │   └── config.example.php      # primjer konfiguracije backenda
-│   ├── logs/                       # logovi aplikacije
-│   ├── middleware/                 # folder za middleware
+│   ├── logs/                       # logovi aplikacije (nisu u Git repozitoriju)
+│   ├── middleware/
+│   │   ├── AuthMiddleware.php      # JWT autentifikacija
+│   │   ├── RoleMiddleware.php      # autorizacija prema ulozi
+│   │   ├── RequestLogMiddleware.php # logiranje HTTP zahtjeva
+│   │   └── ErrorMiddleware.php     # centralna obrada grešaka
 │   ├── public/
 │   │   └── v1/
-│   │       └── docs/              # Swagger/OpenAPI dokumentacija
-│   │           ├── paths/         # OpenAPI opisi REST ruta
-│   │           ├── doc_setup.php  # OpenAPI sheme
-│   │           ├── index.html     # Swagger UI
-│   │           └── swagger.php    # generisanje OpenAPI JSON-a
+│   │       └── docs/               # Swagger/OpenAPI dokumentacija
+│   │           ├── paths/          # OpenAPI opisi REST ruta
+│   │           ├── doc_setup.php   # OpenAPI sheme i sigurnosne postavke
+│   │           ├── index.html      # Swagger UI
+│   │           └── swagger.php     # generisanje OpenAPI JSON-a
 │   ├── rest/
 │   │   ├── dao/                    # pristup MySQL bazi
 │   │   ├── services/               # poslovna logika i testovi servisa
 │   │   └── routes/                 # REST rute i dokumentacija testiranja
-│   ├── utils/                      # pomoćne klase i izuzeci
+│   ├── utils/
+│   │   ├── Logger.php              # upis u info i error logove
+│   │   ├── Roles.php               # definicije korisničkih uloga
+│   │   ├── Validator.php           # pomoćne metode za validaciju
+│   │   └── exceptions.php          # klase izuzetaka
 │   ├── .htaccess                   # Apache konfiguracija za backend
 │   ├── composer.json               # Composer zavisnosti
 │   ├── composer.lock               # tačne verzije zavisnosti
 │   └── index.php                   # glavna ulazna tačka backenda
 ├── database/
-│   ├── majstori_web_app.sql        # kreiranje baze i početni podaci
-│   └── README_baza.md              # dokumentacija baze
-├── docs/                           # projektna dokumentacija, ERD i AI evidencija
-├── radna-dokumentacija/            # pomoćni radni materijali
-├── AGENTS.md                       # uputstva za AI asistente
+│   ├── majstori_web_app.sql         # kreiranje baze i početni podaci
+│   └── README_baza.md               # dokumentacija baze
+├── docs/
+│   ├── Majstori_Web_App_dokumentacija.xlsx  # funkcionalnosti i poslovna pravila
+│   ├── ERD.md                       # model baze podataka
+│   ├── ERD_slika.jpg                # slikovni prikaz ERD dijagrama
+│   ├── FRONTEND_API_PLAN.md         # prvobitni plan povezivanja iz M2
+│   ├── M4_AUTENTIFIKACIJA_I_AUTORIZACIJA.md  # mapiranje ruta i prava pristupa
+│   └── AI_LOG.md                    # evidencija korištenja AI alata
+├── radna-dokumentacija/             # pomoćni radni materijali
+├── AGENTS.md                        # uputstva za AI asistente
 ├── .gitignore
-├── server.php                      # lokalno usmjeravanje HTTP zahtjeva
-└── README.md
+├── server.php                       # lokalno usmjeravanje HTTP zahtjeva
+└── README.md                        # glavna projektna dokumentacija
 ```
 
 Prije bilo kakvih izmjena potrebno je provjeriti stvarne fajlove i foldere u repozitoriju.
@@ -134,3 +157,21 @@ Ne preimenovati postojeće elemente samo radi kozmetičkog ujednačavanja. Prije
 8. **Sigurnost:** JWT autentifikacija i zaštita administratorskih ruta još nisu implementirane. Do njihove implementacije administratorske rute koristiti samo lokalno, na razvojnoj/testnoj bazi podataka.
 
 9. **Postojeći kod i stil:** Zadržati jednostavan PHP stil, postojeću arhitekturu i već implementirane metode. Ne uvoditi nepotrebne klase, biblioteke ili promjene koje nisu dio dogovorenog zadatka.
+
+## 9. Dodatne upute za Milestone 4 – Autentifikacija, autorizacija, middleware, logiranje i povezani frontend
+
+1. **Arhitektura i pokazni primjeri:** Slijediti jednostavan pristup iz pokazne aplikacije **Campus Events App (Week 11)**, uz postojeće razdvajanje REST, Service i DAO sloja. Koristiti postojeće servise, pomoćne klase i poslovna pravila. Ne duplicirati implementacije niti uvoditi nepotrebne biblioteke.
+
+2. **JWT autentifikacija i autorizacija:** Koristiti `AuthService`, `AuthMiddleware`, `RoleMiddleware` i `Roles`. Zaštićene rute moraju provjeriti token (401) i, gdje je potrebno, korisničku ulogu (403). Tajni ključ i trajanje JWT-a čitati iz konfiguracije. Identitet vlasnika privatnog majstorskog profila i majstorluka izvoditi iz provjerenog JWT-a, nikada iz proizvoljnog ID-a koji klijent šalje.
+
+3. **REST rute i poslovna pravila:** Prije izmjene konsultovati `docs/M4_AUTENTIFIKACIJA_I_AUTORIZACIJA.md` i Excel registar pravila. Ponovo koristiti javne GET rute gdje je moguće. Rute za vlastiti profil i majstorluke koristiti za majstora, a `/admin/...` za administratora. Dodatne administratorske CRUD rute zadržane zbog zahtjeva predmeta ne povezivati s GUI-jem kada nisu opravdane poslovnim pravilima. Registraciju računa obavlja administrator nakon ručne provjere uplate; naplata i praćenje produženja godišnje usluge nisu implementirani u aplikaciji.
+
+4. **Frontend:** Koristiti jQuery SPApp umjesto posebne klase za SPA navigaciju. Logiku prikaza organizovati u `frontend/js/controllers/`, a REST pozive preko `frontend/js/services/` i zajedničkog `RestClient`. Ne vraćati demonstracijske podatke umjesto podataka iz baze. Dodavati JWT kada postoji, obraditi 401 i 403 i prikazivati menije prema ulozi. Sakrivanje stavki na frontendu nije zamjena za backend autorizaciju.
+
+5. **Middleware i logiranje:** Koristiti zajedničke `RequestLogMiddleware`, `ErrorMiddleware` i `Logger`. Standardni zapisi HTTP zahtjeva i namjenski zapisi događaja (`*** INFO`, `*** ERROR`) imaju različitu svrhu. Namjenski zapisi uključuju prijave, registraciju, izmjenu i brisanje računa, promjene lozinki i Nominatim pozive/greške. Ne zapisivati lozinke, hashove, JWT, sadržaj zahtjeva ili druge tajne. Neočekivane tehničke greške ne izlagati korisniku.
+
+6. **Vanjski API:** Nominatim pozivati preko backenda, uz `countrycodes=ba`, vremensko ograničenje i obradu/logiranje grešaka. Administrator prije upisa vizuelno potvrđuje rezultat na OSM mapi. Kasnije se može mijenjati samo naziv sačuvanog grada, a brisanje je dozvoljeno samo za grad koji ne koriste profili majstora.
+
+7. **Swagger i testiranje:** Pri izmjeni rute uskladiti OpenAPI sheme, opis, statusne kodove i zahtjeve za autentifikaciju. Testirati javne i zaštićene rute s odgovarajućim ulogama i provjeriti frontend te logove. CRUD provjere raditi na razvojnoj/testnoj bazi. Ne navoditi rezultate testova koji nisu stvarno provjereni.
+
+8. **Dokumentacija:** Zadržati prethodne milestone zapise, dopuniti trenutni status u README-u, mapiranje ruta i poslovna pravila te evidentirati stvarne AI zahtjeve i greške u `docs/AI_LOG.md`. Ne mijenjati kod ili uvoditi funkcionalnosti izvan dogovorenog opsega.

@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../config/config.php';
 require_once __DIR__ . '/../../utils/exceptions.php';
 require_once __DIR__ . '/../../utils/Validator.php';
+require_once __DIR__ . '/../../utils/Logger.php';
 
 /**
  * Servis koji preko interneta pronalazi koordinate grada.
@@ -68,7 +69,7 @@ class NominatimService
         }
         // Provjeravamo da je Nominatim zaista vratio brojčane koordinate.
         if (!isset($grad['lat'], $grad['lon']) || !is_numeric($grad['lat']) || !is_numeric($grad['lon'])) {
-            error_log('Nominatim je vratio nepotpun rezultat bez koordinata.');
+            Logger::error('EXTERNAL API Nominatim je vratio nepotpun rezultat bez koordinata.', true);
             throw new ExternalServiceException(self::UNAVAILABLE);
         }
 
@@ -85,7 +86,7 @@ class NominatimService
      * Šalje HTTP GET zahtjev Nominatimu i provjerava je li odgovor valjan.
      *
      * cURL koristi podešenu URL adresu, User-Agent i vremensko ograničenje. Nakon slanja provjerava mrežne greške i HTTP status
-     * 200, a zatim pokušava pretvoriti JSON odgovor u PHP niz. Problem bilježi kroz error_log() i vraća razumljivu servisnu
+     * 200, a zatim pokušava pretvoriti JSON odgovor u PHP niz. Problem bilježi kroz Logger::error() i vraća razumljivu servisnu
      * grešku, umjesto nejasnog tehničkog odgovora.
      *
      * Ulaz: $url – potpuna URL adresa HTTP zahtjeva.
@@ -106,25 +107,30 @@ class NominatimService
         ]);
 
         // Izvršavamo zahtjev, zatim čitamo eventualnu grešku i HTTP status.
+        $start = microtime(true);
         $body = curl_exec($curl);
         $greska = curl_error($curl);
         $status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
         curl_close($curl);
+        $ms = round((microtime(true) - $start) * 1000);
+
+        // Bilježimo svaki izvršeni vanjski HTTP poziv, bez URL parametara.
+        Logger::info("EXTERNAL API Nominatim HTTP $status {$ms}ms", true);
 
         // Mrežna greška ili istek vremena se pretvara u razumljivu servisnu grešku.
         if ($body === false) {
-            error_log("Nominatim poziv nije uspio: $greska");
+            Logger::error("EXTERNAL API Nominatim poziv nije uspio: $greska", true);
             throw new ExternalServiceException(self::UNAVAILABLE);
         }
         // Provjeravamo da je vanjski server vratio uspješan HTTP status 200.
         if ($status !== 200) {
-            error_log("Nominatim je vratio HTTP status $status");
+            Logger::error("EXTERNAL API Nominatim je vratio HTTP status $status", true);
             throw new ExternalServiceException(self::UNAVAILABLE);
         }
         // Nakon uspješnog odgovora pokušavamo pročitati JSON kao PHP niz.
         $podaci = json_decode($body, true);
         if (!is_array($podaci)) {
-            error_log('Nominatim je vratio neispravan JSON.');
+            Logger::error('EXTERNAL API Nominatim je vratio neispravan JSON.', true);
             throw new ExternalServiceException(self::UNAVAILABLE);
         }
         return $podaci;

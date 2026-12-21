@@ -2,7 +2,7 @@
 /**
  * Ulazna tačka našeg REST API-ja (po uzoru na Week 06 backend/index.php).
  *
- * HTTP zahtjev -> ruta -> servis -> DAO -> MySQL
+ * HTTP zahtjev -> [middleware] -> ruta -> servis -> DAO -> MySQL
  *
  * Ovdje učitavamo servise, registrujemo ih u FlightPHP i centralno
  * pretvaramo greške u JSON odgovore i učitavamo sve REST rute.
@@ -24,6 +24,14 @@ require_once __DIR__ . '/rest/services/MajstorKategorijaService.php';
 require_once __DIR__ . '/rest/services/PretragaService.php';
 require_once __DIR__ . '/rest/services/StatistikaService.php';
 require_once __DIR__ . '/rest/services/NominatimService.php';
+require_once __DIR__ . '/rest/services/AuthService.php';
+
+/* ---------- Učitavanje middlewarea ---------- */
+require_once __DIR__ . '/middleware/AuthMiddleware.php';
+require_once __DIR__ . '/middleware/RoleMiddleware.php';
+require_once __DIR__ . '/middleware/RequestLogMiddleware.php';
+require_once __DIR__ . '/middleware/ErrorMiddleware.php';
+require_once __DIR__ . '/utils/Roles.php';
 
 /* ---------- Registracija servisa u FlightPHP ---------- */
 // Nakon registracije ruta može pozvati npr. Flight::grad_service()->get_all().
@@ -35,37 +43,23 @@ Flight::register('majstor_kategorija_service', 'MajstorKategorijaService');
 Flight::register('pretraga_service', 'PretragaService');
 Flight::register('statistika_service', 'StatistikaService');
 Flight::register('nominatim_service', 'NominatimService');
+Flight::register('auth_service', 'AuthService');
+
+/* ---------- Globalni middleware ---------- */
+// Logiranje svakog REST zahtjeva: status, vrijeme izvršavanja i identitet korisnika.
+$request_logger = new RequestLogMiddleware();
+Flight::before('start', function () use ($request_logger) {
+    $request_logger->before();
+});
 
 /* ---------- Centralna obrada grešaka ---------- */
 // Servisne HttpException greške čuvaju svoj status (400, 404, 409, 503...).
 // Ostale greške se prijavljuju serveru, ali se detalji ne šalju korisniku.
-Flight::map('error', function (Throwable $e) {
-    if ($e instanceof HttpException) {
-        $status = $e->get_status();
-        $poruka = $e->getMessage();
-    } else {
-        $status = 500;
-        $poruka = 'Došlo je do greške na serveru. Pokušajte ponovo kasnije.';
-        error_log($e);
-    }
-
-    Flight::response()
-        ->clearBody()
-        ->status($status)
-        ->header('Content-Type', 'application/json')
-        ->write(json_encode(['error' => $poruka]))
-        ->send();
-});
+$error_handler = new ErrorMiddleware();
+Flight::map('error', [$error_handler, 'handle']);
 
 // Za URL za koji ne postoji definisana FlightPHP ruta.
-Flight::map('notFound', function () {
-    Flight::response()
-        ->clearBody()
-        ->status(404)
-        ->header('Content-Type', 'application/json')
-        ->write(json_encode(['error' => 'Tražena API ruta ne postoji.']))
-        ->send();
-});
+Flight::map('notFound', [$error_handler, 'not_found']);
 
 /* ---------- Početna probna ruta ---------- */
 Flight::route('GET /', function () {
@@ -86,8 +80,9 @@ require_once __DIR__ . '/rest/routes/MajstorKategorijaRoutes.php';
 require_once __DIR__ . '/rest/routes/PretragaRoutes.php';
 require_once __DIR__ . '/rest/routes/StatistikaRoutes.php';
 require_once __DIR__ . '/rest/routes/NominatimRoutes.php';
+require_once __DIR__ . '/rest/routes/AuthRoutes.php';
 
-// PAŽNJA: /admin putanje još nisu zaštićene prijavom i ulogama.
-// U M3 ih koristimo samo lokalno. Autentikaciju i autorizaciju dodajemo u M4.
+// Administratorske rute imaju AuthMiddleware i RoleMiddleware (uloga admin).
+// Javne rute ostaju dostupne bez JWT tokena; /auth/me zahtijeva autentikaciju.
 
 Flight::start();

@@ -67,6 +67,7 @@ class GradPaths
 
     #[OA\Post(
         path: '/admin/gradovi',
+        security: [['bearerAuth' => []]],
         tags: ['gradovi'],
         summary: 'Dodavanje grada',
         description: "**Svrha:** Dodaje novi grad u bazu, kako bi ga aplikacija mogla ponuditi pri izboru grada i " .
@@ -77,14 +78,23 @@ class GradPaths
             "koordinate se šalju u JSON tijelu. Nominatim ima zasebnu GET rutu.\n\n" .
             "**Rezultat:** HTTP 201 i novi grad s ID-jem koji je dodijelila baza. Neispravni ili duplirani " .
             "podaci daju HTTP 400.\n\n" .
-            "**Pristup:** Administratorska namjena; u trenutnoj M3 verziji /admin putanje još nisu zaštićene " .
-            "prijavom i ulogama.",
+            "**Pristup:** Potreban je ispravan JWT i uloga admin.",
         requestBody: new OA\RequestBody(
             description: "JSON s nazivom i koordinatama novog grada.",
             required: true,
             content: new OA\JsonContent(ref: '#/components/schemas/GradInput')
         ),
         responses: [
+            new OA\Response(
+                response: 401,
+                description: 'Nedostajući, neispravan ili istekao JWT token',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Potreban je administratorski pristup',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
             new OA\Response(
                 response: 201,
                 description: 'Kreirani zapis',
@@ -101,17 +111,15 @@ class GradPaths
 
     #[OA\Put(
         path: '/admin/gradovi/{id}',
+        security: [['bearerAuth' => []]],
         tags: ['gradovi'],
-        summary: 'Izmjena grada',
-        description: "**Svrha:** Mijenja naziv i/ili koordinate postojećeg grada.\n\n" .
-            "**Ulaz:** ID grada u URL-u i JSON samo s poljima koja želimo promijeniti. Preostale vrijednosti " .
-            "ostaju sačuvane.\n\n" .
-            "**Pravila:** Ako grad koristi barem jedan profil majstora, promjena naziva ili koordinata nije " .
-            "dozvoljena (HTTP 409). Provjeravaju se naziv, jedinstvenost i raspon koordinata kao pri " .
-            "dodavanju.\n\n" .
-            "**Rezultat:** HTTP 200 i ažurirani grad; HTTP 404 ako ID ne postoji, HTTP 400 za neispravne " .
-            "podatke.\n\n" .
-            "**Pristup:** Administratorska ruta; provjera prijave i uloge planirana je za narednu fazu.",
+        summary: 'Izmjena naziva grada',
+        description: "**Svrha:** Mijenja isključivo naziv postojećeg grada.\n\n" .
+            "**Ulaz:** ID grada u URL-u i JSON s nazivom. Koordinate se ne smiju slati.\n\n" .
+            "**Pravila:** Naziv mora biti jedinstven. Izmjena naziva ne mijenja ID ili koordinate, " .
+            "čak i ako grad koriste profili majstora.\n\n" .
+            "**Rezultat:** HTTP 200 i ažurirani grad; HTTP 404 ako ID ne postoji, HTTP 400 za neispravne podatke.\n\n" .
+            "**Pristup:** Potreban je ispravan JWT i uloga admin.",
         parameters: [
             new OA\Parameter(
                 name: 'id',
@@ -123,11 +131,21 @@ class GradPaths
             )
         ],
         requestBody: new OA\RequestBody(
-            description: "JSON samo s poljima koja se mijenjaju; ostala polja ostaju nepromijenjena.",
+            description: "JSON s nazivom grada; koordinate ostaju nepromijenjene.",
             required: true,
             content: new OA\JsonContent(ref: '#/components/schemas/GradUpdateInput')
         ),
         responses: [
+            new OA\Response(
+                response: 401,
+                description: 'Nedostajući, neispravan ili istekao JWT token',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Potreban je administratorski pristup',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
             new OA\Response(
                 response: 200,
                 description: 'Odgovor',
@@ -142,11 +160,6 @@ class GradPaths
                 response: 404,
                 description: 'Zapis nije pronađen',
                 content: new OA\JsonContent(ref: '#/components/schemas/Error')
-            ),
-            new OA\Response(
-                response: 409,
-                description: 'Sukob s poslovnim pravilima',
-                content: new OA\JsonContent(ref: '#/components/schemas/Error')
             )
         ]
     )]
@@ -154,6 +167,7 @@ class GradPaths
 
     #[OA\Delete(
         path: '/admin/gradovi/{id}',
+        security: [['bearerAuth' => []]],
         tags: ['gradovi'],
         summary: 'Brisanje grada',
         description: "**Svrha:** Briše grad iz baze.\n\n" .
@@ -161,7 +175,7 @@ class GradPaths
             "**Pravila:** Ako grad koriste profili majstora, brisanje se odbija (HTTP 409). Profili majstora " .
             "se ne brišu.\n\n" .
             "**Rezultat:** HTTP 200 i poruka o brisanju; HTTP 404 ako grad ne postoji.\n\n" .
-            "**Pristup:** Administratorska ruta; u M3 još nije zaštićena autentikacijom.",
+            "**Pristup:** Potreban je ispravan JWT i uloga admin.",
         parameters: [
             new OA\Parameter(
                 name: 'id',
@@ -173,6 +187,16 @@ class GradPaths
             )
         ],
         responses: [
+            new OA\Response(
+                response: 401,
+                description: 'Nedostajući, neispravan ili istekao JWT token',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Potreban je administratorski pristup',
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')
+            ),
             new OA\Response(
                 response: 200,
                 description: 'Poruka o uspjehu',
